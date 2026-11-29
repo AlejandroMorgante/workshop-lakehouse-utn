@@ -24,12 +24,12 @@ Usá AWS CLI 2.32.0 o superior, Terraform 1.7 o superior (serie 1.x) y Python co
    ```
 
    Si el CLI pregunta por la región, ingresá `us-east-1`. Si el CLI abre una pestaña normal, cerrala sin identificarte y pegá en la ventana de incógnito la URL de autorización que aparece en la terminal.
-3. **En incógnito**, iniciá sesión con la cuenta del sandbox y autorizá el acceso. Usá esa ventana también para la consola de Athena y Lake Formation.
-4. **En la misma terminal**, ejecutá `aws sts get-caller-identity`. Verificá que `Account` y `Arn` correspondan al sandbox antes de aplicar Terraform.
+3. **En incógnito**, iniciá sesión con tu cuenta personal de AWS y autorizá el acceso. Usá esa ventana también para la consola de Athena y Lake Formation.
+4. **En la misma terminal**, ejecutá `aws sts get-caller-identity`. Verificá que `Account` sea el ID de tu cuenta personal y que `Arn` identifique al usuario o rol con el que vas a crear los recursos antes de aplicar Terraform.
 
 Si tu cuenta usa IAM Identity Center, ejecutá `aws configure list-profiles` para identificar tu perfil SSO ya configurado. En el paso 2 exportá su nombre en `AWS_PROFILE`, mantené la región del taller y usá `aws sso login`.
 
-El administrador del sandbox debe habilitar el inicio de sesión local para tu identidad IAM. [Requisitos de AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html#cli-configure-sign-in-prerequisites)
+Si `aws login` te devuelve un error de permisos, revisá en IAM si tu usuario o rol tiene los permisos de la política `SignInLocalDevelopmentAccess`. [Requisitos de AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html#cli-configure-sign-in-prerequisites)
 
 ## 1. Cargar la landing
 

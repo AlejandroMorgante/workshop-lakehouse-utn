@@ -10,7 +10,7 @@ git clone https://github.com/AlejandroMorgante/workshop-lakehouse-utn.git
 cd workshop-lakehouse-utn
 ```
 
-Usá Bash o Zsh, Terraform 1.7 o superior (serie 1.x), AWS CLI 2.32.0 o superior y una cuenta sandbox. La región del taller es Norte de Virginia (`us-east-1`) y el perfil local se llama `workshop`. Ejecutá los comandos desde la raíz del clon. Conservá los archivos de estado entre etapas.
+Usá Bash o Zsh, Terraform 1.7 o superior (serie 1.x), AWS CLI 2.32.0 o superior y tu cuenta personal de AWS con acceso de administración. La región del taller es Norte de Virginia (`us-east-1`) y el perfil local se llama `workshop`. Ejecutá los comandos desde la raíz del clon. Conservá los archivos de estado entre etapas.
 
 1. [Recibir las cuatro entidades de tienda en S3](docs/01-landing.md)
 2. [Registrar la landing en Glue y consultarla con Athena SQL](docs/02-athena.md)
