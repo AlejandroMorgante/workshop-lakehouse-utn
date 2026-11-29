@@ -1,0 +1,6 @@
+version: 2
+sources:
+  - name: ventas
+    schema: "{{ env_var('GLUE_DATABASE') }}"
+    tables:
+      - name: pedidos

@@ -1,0 +1,18 @@
+# 2. Leer la landing con Athena
+
+```sh
+terraform -chdir=infra/02-athena init
+terraform -chdir=infra/02-athena apply
+terraform -chdir=infra/02-athena output
+```
+
+La segunda etapa toma el bucket y la región del estado local de la primera. Crea un workgroup SQL de Athena, un bucket para resultados y modelos, y una tabla externa de Glue con las tres particiones registradas. El nombre de la base lleva un sufijo por equipo. En Athena, elegí ese workgroup, el catálogo `AwsDataCatalog` y la base indicada por el output `database`.
+
+```sql
+SELECT op, pedido_id, estado, "$path" AS archivo
+FROM pedidos
+WHERE pedido_id = '1001'
+ORDER BY anio, mes, dia;
+```
+
+Deberías ver tres filas para el mismo pedido: pendiente (I), pagado (U) y enviado (U). Compará la ruta de cada fila con las tres claves de S3 de la etapa 1.
