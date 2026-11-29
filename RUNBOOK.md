@@ -33,11 +33,17 @@ Si `aws login` te devuelve un error de permisos, revisá en IAM si tu usuario o 
 
 ## 1. Cargar la landing
 
-**Terminal.** Revisá el plan que presenta cada apply antes de confirmarlo.
+**Terminal.** Landing y Athena son dos configuraciones raíz de Terraform, cada una con su propio estado local. En un clon nuevo, ejecutá `init` una vez por carpeta para inicializar su backend y preparar los proveedores. Podés repetir `plan` sin volver a inicializar mientras no cambien el backend, los módulos ni los requisitos de proveedores.
 
 ```sh
 terraform -chdir=infra/01-landing init
-terraform -chdir=infra/01-landing apply
+terraform -chdir=infra/01-landing plan -out=cambios.tfplan
+```
+
+En una cuenta recién preparada, buscá un bucket de landing y diez objetos CSV bajo `tienda/`. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra/01-landing show cambios.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+
+```sh
+terraform -chdir=infra/01-landing apply cambios.tfplan
 aws s3 ls "s3://$(terraform -chdir=infra/01-landing output -raw bucket)/tienda/" --recursive
 ```
 
@@ -49,7 +55,13 @@ aws s3 ls "s3://$(terraform -chdir=infra/01-landing output -raw bucket)/tienda/"
 
 ```sh
 terraform -chdir=infra/02-athena init
-terraform -chdir=infra/02-athena apply
+terraform -chdir=infra/02-athena plan -out=cambios.tfplan
+```
+
+Buscá el workgroup SQL, el bucket de consultas, la base de Glue, las cuatro tablas externas y sus particiones. Para generar este plan, primero completá el apply de landing: Athena lee los outputs del estado de esa carpeta. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra/02-athena show cambios.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+
+```sh
+terraform -chdir=infra/02-athena apply cambios.tfplan
 terraform -chdir=infra/02-athena output
 ```
 

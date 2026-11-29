@@ -8,7 +8,13 @@ Con el perfil de AWS autenticado según el [runbook](../RUNBOOK.md#preparar-el-e
 export AWS_REGION=us-east-1
 export AWS_DEFAULT_REGION=us-east-1
 terraform -chdir=infra/01-landing init
-terraform -chdir=infra/01-landing apply
+terraform -chdir=infra/01-landing plan -out=cambios.tfplan
+```
+
+En una cuenta recién preparada, buscá un bucket de landing y diez objetos CSV bajo `tienda/`. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra/01-landing show cambios.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+
+```sh
+terraform -chdir=infra/01-landing apply cambios.tfplan
 aws s3 ls "s3://$(terraform -chdir=infra/01-landing output -raw bucket)/tienda/" --recursive
 ```
 

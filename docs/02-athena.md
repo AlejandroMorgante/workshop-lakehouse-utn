@@ -2,7 +2,13 @@
 
 ```sh
 terraform -chdir=infra/02-athena init
-terraform -chdir=infra/02-athena apply
+terraform -chdir=infra/02-athena plan -out=cambios.tfplan
+```
+
+Buscá el workgroup SQL, el bucket de consultas, la base de Glue, las cuatro tablas externas y sus particiones. Para generar este plan, primero completá el apply de landing: Athena lee los outputs del estado de esa carpeta. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra/02-athena show cambios.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+
+```sh
+terraform -chdir=infra/02-athena apply cambios.tfplan
 terraform -chdir=infra/02-athena output
 ```
 
