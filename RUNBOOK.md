@@ -1,6 +1,6 @@
 # Runbook · Lakehouse en AWS
 
-Seguí los bloques de terminal en Bash o Zsh y ejecutá cada sentencia SQL por separado en el editor de Athena. Usá la misma cuenta, región y copia del repositorio durante la práctica. Conservá ambos archivos de estado de Terraform hasta la limpieza.
+Seguí los bloques de terminal en Bash o Zsh y ejecutá cada sentencia SQL por separado en el editor de Athena. Usá la misma cuenta, región y copia del repositorio durante la práctica. Conservá el archivo de estado de Terraform hasta la limpieza.
 
 ## Preparar el entorno
 
@@ -33,18 +33,18 @@ Si `aws login` te devuelve un error de permisos, revisá en IAM si tu usuario o 
 
 ## 1. Cargar la landing
 
-**Terminal.** Landing y Athena son dos configuraciones raíz de Terraform, cada una con su propio estado local. En un clon nuevo, ejecutá `init` una vez por carpeta para inicializar su backend y preparar los proveedores. Podés repetir `plan` sin volver a inicializar mientras no cambien el backend, los módulos ni los requisitos de proveedores.
+**Terminal.** Desde la raíz del clon, inicializá `infra/` una sola vez. Landing y Athena son módulos locales que comparten el proveedor AWS y el estado `infra/terraform.tfstate`. La etapa 1 habilita Landing; la etapa 2 conserva Landing y agrega Athena y Glue. Podés repetir `plan` sin volver a inicializar mientras no cambien el backend, los módulos ni los requisitos de proveedores.
 
 ```sh
-terraform -chdir=infra/01-landing init
-terraform -chdir=infra/01-landing plan -out=cambios.tfplan
+terraform -chdir=infra init
+terraform -chdir=infra plan -var=etapa=1 -out=etapa-1.tfplan
 ```
 
-En una cuenta recién preparada, buscá un bucket de landing y diez objetos CSV bajo `tienda/`. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra/01-landing show cambios.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+En una cuenta recién preparada, buscá un bucket de landing y diez objetos CSV bajo `tienda/`. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra show etapa-1.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
 
 ```sh
-terraform -chdir=infra/01-landing apply cambios.tfplan
-aws s3 ls "s3://$(terraform -chdir=infra/01-landing output -raw bucket)/tienda/" --recursive
+terraform -chdir=infra apply etapa-1.tfplan
+aws s3 ls "s3://$(terraform -chdir=infra output -raw bucket)/tienda/" --recursive
 ```
 
 **Comprobación.** Deben aparecer cuatro prefijos bajo `tienda/`, uno por entidad, y diez CSV en total. Cada entidad incluye un `0/0/0/LOAD00000001.csv`.
@@ -54,15 +54,14 @@ aws s3 ls "s3://$(terraform -chdir=infra/01-landing output -raw bucket)/tienda/"
 **Terminal.**
 
 ```sh
-terraform -chdir=infra/02-athena init
-terraform -chdir=infra/02-athena plan -out=cambios.tfplan
+terraform -chdir=infra plan -var=etapa=2 -out=etapa-2.tfplan
 ```
 
-Buscá el workgroup SQL, el bucket de consultas, la base de Glue, las cuatro tablas externas y sus particiones. Para generar este plan, primero completá el apply de landing: Athena lee los outputs del estado de esa carpeta. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra/02-athena show cambios.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+Buscá el workgroup SQL, el bucket de consultas, la base de Glue, las cuatro tablas externas y sus particiones. Si ya aplicaste la etapa 1, el plan debe conservar el bucket de landing y sus objetos. Una vez aplicada la etapa 2, usá `-var=etapa=2` en los planes siguientes: volver a 1 propone retirar el módulo Athena. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra show etapa-2.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
 
 ```sh
-terraform -chdir=infra/02-athena apply cambios.tfplan
-terraform -chdir=infra/02-athena output
+terraform -chdir=infra apply etapa-2.tfplan
+terraform -chdir=infra output
 ```
 
 **Athena.** Elegí Norte de Virginia (`us-east-1`), el workgroup del output `workgroup`, el catálogo `AwsDataCatalog` y la base del output `database`. Ejecutá:
@@ -93,10 +92,10 @@ python -m pip install dbt-core dbt-athena
 Cargá las variables de conexión desde los outputs. Si retomás en otra terminal, reactivá `.venv` y volvé a exportar estas variables con el mismo perfil AWS.
 
 ```sh
-export AWS_REGION="$(terraform -chdir=infra/01-landing output -raw region)"
-export GLUE_DATABASE="$(terraform -chdir=infra/02-athena output -raw database)"
-export ATHENA_WORKGROUP="$(terraform -chdir=infra/02-athena output -raw workgroup)"
-export BUCKET_CONSULTAS="$(terraform -chdir=infra/02-athena output -raw bucket_consultas)"
+export AWS_REGION="$(terraform -chdir=infra output -raw region)"
+export GLUE_DATABASE="$(terraform -chdir=infra output -raw database)"
+export ATHENA_WORKGROUP="$(terraform -chdir=infra output -raw workgroup)"
+export BUCKET_CONSULTAS="$(terraform -chdir=infra output -raw bucket_consultas)"
 cd dbt
 dbt debug --profiles-dir .
 dbt run --select path:models/bronze --profiles-dir .
@@ -167,19 +166,18 @@ DROP TABLE IF EXISTS brz_pedidos;
 DROP TABLE IF EXISTS brz_productos;
 ```
 
-3. Vaciá el bucket indicado por `terraform -chdir=infra/02-athena output -raw bucket_consultas` desde S3. Limpiá también los resultados del analista correspondientes al taller.
-4. Desde la raíz, con el perfil constructor, destruí en orden inverso y revisá los nombres antes de confirmar:
+3. Vaciá el bucket indicado por `terraform -chdir=infra output -raw bucket_consultas` desde S3. Limpiá también los resultados del analista correspondientes al taller.
+4. Desde la raíz, con el perfil constructor, ejecutá el destroy de la raíz y revisá los nombres antes de confirmar:
 
 ```sh
-terraform -chdir=infra/02-athena destroy
-terraform -chdir=infra/01-landing destroy
+terraform -chdir=infra destroy -var=etapa=2
 ```
 
-**Comprobación.** Ejecutá `terraform -chdir=infra/02-athena state list` y `terraform -chdir=infra/01-landing state list`. Ambos estados deben quedar vacíos.
+**Comprobación.** Ejecutá `terraform -chdir=infra state list`. El estado debe quedar vacío.
 
 ## Antes de dejar la PC del laboratorio
 
 1. Completá la limpieza de AWS de la sección anterior. Si un `destroy` falla, conservá la carpeta del taller para poder reintentarlo.
-2. Cuando ambos estados estén vacíos, salí de la raíz del clon con `cd ..`. Desde el explorador de archivos, eliminá tu carpeta `workshop-lakehouse-utn/`, incluidos los estados locales, sus backups y los directorios `.terraform/`. Si usaste la papelera, eliminá de ella únicamente esa carpeta.
+2. Cuando el estado esté vacío, salí de la raíz del clon con `cd ..`. Desde el explorador de archivos, eliminá tu carpeta `workshop-lakehouse-utn/`, incluidos el estado local, sus backups y el directorio `.terraform/`. Si usaste la papelera, eliminá de ella únicamente esa carpeta.
 3. En la misma terminal y con el perfil del taller, ejecutá `aws logout`. Si ingresaste con `aws sso login`, ejecutá `aws sso logout`.
 4. Cerrá **todas las ventanas de incógnito** de Chrome que usaste en la PC y cerrá la terminal.

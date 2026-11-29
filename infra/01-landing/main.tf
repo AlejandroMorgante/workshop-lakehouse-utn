@@ -1,5 +1,3 @@
-provider "aws" {}
-
 resource "aws_s3_bucket" "landing" {
   bucket_prefix = "workshop2-landing-"
 }

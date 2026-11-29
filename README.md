@@ -10,7 +10,7 @@ git clone https://github.com/AlejandroMorgante/workshop-lakehouse-utn.git
 cd workshop-lakehouse-utn
 ```
 
-Usá Bash o Zsh, Terraform 1.7 o superior (serie 1.x), AWS CLI 2.32.0 o superior y tu cuenta personal de AWS con acceso de administración. La región del taller es Norte de Virginia (`us-east-1`) y el perfil local se llama `workshop`. Ejecutá los comandos desde la raíz del clon. Conservá los archivos de estado entre etapas.
+Usá Bash o Zsh, Terraform 1.7 o superior (serie 1.x), AWS CLI 2.32.0 o superior y tu cuenta personal de AWS con acceso de administración. La región del taller es Norte de Virginia (`us-east-1`) y el perfil local se llama `workshop`. Ejecutá los comandos desde la raíz del clon. Conservá el archivo de estado entre etapas.
 
 1. [Recibir las cuatro entidades de tienda en S3](docs/01-landing.md)
 2. [Registrar la landing en Glue y consultarla con Athena SQL](docs/02-athena.md)
@@ -19,3 +19,5 @@ Usá Bash o Zsh, Terraform 1.7 o superior (serie 1.x), AWS CLI 2.32.0 o superior
 5. [Dar acceso de lectura a Gold con Lake Formation](docs/05-gobierno.md)
 
 Al terminar, seguí la [guía de limpieza](docs/limpieza.md).
+
+Si ya desplegaste la versión con dos estados, completá la [limpieza con la versión anterior](https://github.com/AlejandroMorgante/workshop-lakehouse-utn/blob/15aab71/docs/limpieza.md) desde ese clon antes de usar la raíz única. El estado nuevo no incorpora automáticamente recursos de los estados anteriores.

@@ -1,24 +1,20 @@
-data "terraform_remote_state" "landing" {
-  backend = "local"
-  config = {
-    path = "${path.module}/../01-landing/terraform.tfstate"
-  }
+variable "bucket" {
+  type = string
+}
+
+variable "particiones" {
+  type = list(string)
 }
 
 locals {
-  landing = data.terraform_remote_state.landing.outputs
-  raiz    = "s3://${local.landing.bucket}/tienda"
+  raiz = "s3://${var.bucket}/tienda"
   columnas = {
     clientes     = ["op", "cliente_id", "nombre", "ciudad", "creado_en"]
     productos    = ["op", "producto_id", "nombre", "categoria", "precio", "stock"]
     pedidos      = ["op", "pedido_id", "cliente_id", "estado", "creado_en", "actualizado_en"]
     items_pedido = ["op", "item_id", "pedido_id", "producto_id", "cantidad", "precio_unitario"]
   }
-  sufijo = trimprefix(local.landing.bucket, "workshop2-landing-")
-}
-
-provider "aws" {
-  region = local.landing.region
+  sufijo = trimprefix(var.bucket, "workshop2-landing-")
 }
 
 resource "aws_s3_bucket" "consultas" {
@@ -73,7 +69,7 @@ resource "aws_glue_catalog_table" "landing" {
 }
 
 resource "aws_glue_partition" "entrega" {
-  for_each         = { for ruta in local.landing.particiones : ruta => split("/", ruta) }
+  for_each         = { for ruta in var.particiones : ruta => split("/", ruta) }
   database_name    = aws_glue_catalog_table.landing[each.value[0]].database_name
   table_name       = aws_glue_catalog_table.landing[each.value[0]].name
   partition_values = slice(each.value, 1, 4)

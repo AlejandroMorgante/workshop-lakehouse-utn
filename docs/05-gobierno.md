@@ -3,9 +3,9 @@
 Trabajá en tu cuenta personal de AWS, en Norte de Virginia (`us-east-1`). Desde la raíz del clon, obtené los valores de tu despliegue:
 
 ```sh
-BASE=$(terraform -chdir=infra/02-athena output -raw database)
-BUCKET=$(terraform -chdir=infra/02-athena output -raw bucket_consultas)
-terraform -chdir=infra/02-athena output -raw workgroup
+BASE=$(terraform -chdir=infra output -raw database)
+BUCKET=$(terraform -chdir=infra output -raw bucket_consultas)
+terraform -chdir=infra output -raw workgroup
 echo "Rol del equipo: analista-${BASE}"
 echo "Resultados del analista: s3://${BUCKET}/resultados-analista/"
 ```
