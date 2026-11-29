@@ -11,16 +11,16 @@ git clone https://github.com/AlejandroMorgante/workshop-lakehouse-utn.git
 cd workshop-lakehouse-utn
 ```
 
-Reemplazá el nombre del perfil y la región por los que te asignó el instructor. Verificá que la cuenta y el ARN correspondan al sandbox. Necesitás Terraform 1.7 o superior de la serie 1.x, AWS CLI y Python con venv.
+Usá AWS CLI 2.32.0 o superior, Terraform 1.7 o superior (serie 1.x) y Python con venv. Para ingresar con tu usuario o rol de la consola, abrí la sesión y elegí la cuenta del sandbox en el navegador. Si te pide región, indicá la asignada por el instructor.
 
 ```sh
-export AWS_PROFILE="perfil-del-sandbox"
-export AWS_REGION="us-east-1"
+aws login
 aws sts get-caller-identity
-terraform version
-aws --version
-python3 --version
 ```
+
+Comprobá que `Account` y `Arn` correspondan al sandbox antes del primer apply. El CLI usa el perfil activo (por defecto, `default`). Si querés un perfil dedicado, exportá `AWS_PROFILE=workshop` antes del login y usá esa terminal para Terraform y dbt. Si el instructor te dio un perfil de IAM Identity Center, exportá su nombre en `AWS_PROFILE` y usá `aws sso login`.
+
+El administrador del sandbox debe habilitar el inicio de sesión local para tu identidad IAM. [Requisitos de AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html#cli-configure-sign-in-prerequisites)
 
 ## 1. Cargar la landing
 
