@@ -14,11 +14,20 @@ cd workshop-lakehouse-utn
 Usá AWS CLI 2.32.0 o superior, Terraform 1.7 o superior (serie 1.x) y Python con venv.
 
 1. **En Google Chrome**, abrí el menú ⋮ y elegí **Nueva ventana de incógnito**. El atajo es `Ctrl + Mayús + N` en Windows/Linux o `⌘ + Mayús + N` en macOS.
-2. **En la terminal**, ejecutá `aws login`. Si te pide región, elegí la asignada por el instructor. Si el CLI abre una pestaña normal, cerrala sin identificarte y pegá en la ventana de incógnito la URL de autorización que aparece en la terminal.
+2. **En la terminal**, seleccioná el perfil local del taller y la región Norte de Virginia. Ejecutá:
+
+   ```sh
+   export AWS_PROFILE=workshop
+   export AWS_REGION=us-east-1
+   export AWS_DEFAULT_REGION=us-east-1
+   aws login
+   ```
+
+   Si el CLI pregunta por la región, ingresá `us-east-1`. Si el CLI abre una pestaña normal, cerrala sin identificarte y pegá en la ventana de incógnito la URL de autorización que aparece en la terminal.
 3. **En incógnito**, iniciá sesión con la cuenta del sandbox y autorizá el acceso. Usá esa ventana también para la consola de Athena y Lake Formation.
 4. **En la misma terminal**, ejecutá `aws sts get-caller-identity`. Verificá que `Account` y `Arn` correspondan al sandbox antes de aplicar Terraform.
 
-El CLI usa el perfil activo. Si el instructor te asignó un perfil, exportá `AWS_PROFILE` con ese nombre antes del login. Para un perfil de IAM Identity Center, usá `aws sso login` en el paso 2 y completá la autorización en incógnito.
+Si tu cuenta usa IAM Identity Center, ejecutá `aws configure list-profiles` para identificar tu perfil SSO ya configurado. En el paso 2 exportá su nombre en `AWS_PROFILE`, mantené la región del taller y usá `aws sso login`.
 
 El administrador del sandbox debe habilitar el inicio de sesión local para tu identidad IAM. [Requisitos de AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html#cli-configure-sign-in-prerequisites)
 
@@ -44,7 +53,7 @@ terraform -chdir=infra/02-athena apply
 terraform -chdir=infra/02-athena output
 ```
 
-**Athena.** Elegí la región del taller, el workgroup del output `workgroup`, el catálogo `AwsDataCatalog` y la base del output `database`. Ejecutá:
+**Athena.** Elegí Norte de Virginia (`us-east-1`), el workgroup del output `workgroup`, el catálogo `AwsDataCatalog` y la base del output `database`. Ejecutá:
 
 ```sql
 SHOW TABLES;
@@ -116,7 +125,7 @@ cd ..
 
 ## 5. Probar permisos con Lake Formation
 
-**Consola de Lake Formation, administrador.** El instructor prepara el rol analista y su ubicación privada de resultados según la [guía de gobierno](docs/05-gobierno.md). Registrá el prefijo de modelos del taller y concedé al analista DESCRIBE en la base y SELECT en `dim_cliente`, `dim_producto`, `dim_fecha` y `fct_ventas`. Si usás acceso híbrido, completá la activación para ese rol y esos recursos. Esta etapa es manual.
+**Consola de Lake Formation, administrador.** Prepará el rol analista del equipo y su ubicación de resultados siguiendo la [guía de gobierno](docs/05-gobierno.md). Registrá el prefijo de modelos del taller y concedé al analista DESCRIBE en la base y SELECT en `dim_cliente`, `dim_producto`, `dim_fecha` y `fct_ventas`. Si usás acceso híbrido, completá la activación para ese rol y esos recursos. Esta etapa es manual.
 
 **Consola de Athena, rol analista.** Elegí el workgroup y la base del taller, usá la ubicación privada de resultados del analista y desactivá la reutilización de resultados. Ejecutá [ventas_gold.sql](consultas/ventas_gold.sql) y luego:
 

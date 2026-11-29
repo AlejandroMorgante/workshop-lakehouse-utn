@@ -2,7 +2,11 @@
 
 El apply reproduce una entrega de DMS en el esquema `tienda` del workshop 1. Cada tabla conserva el orden y los nombres de sus columnas de origen. Los CSV empiezan con el indicador de operación y vienen sin encabezado.
 
+Con el perfil de AWS autenticado según el [runbook](../RUNBOOK.md#preparar-el-entorno), ejecutá desde la raíz:
+
 ```sh
+export AWS_REGION=us-east-1
+export AWS_DEFAULT_REGION=us-east-1
 terraform -chdir=infra/01-landing init
 terraform -chdir=infra/01-landing apply
 aws s3 ls "s3://$(terraform -chdir=infra/01-landing output -raw bucket)/tienda/" --recursive

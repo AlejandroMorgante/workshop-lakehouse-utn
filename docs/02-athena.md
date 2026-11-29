@@ -6,7 +6,7 @@ terraform -chdir=infra/02-athena apply
 terraform -chdir=infra/02-athena output
 ```
 
-La segunda etapa toma el bucket y la región del estado local de la primera. Crea un workgroup SQL de Athena, un bucket para resultados y modelos, y cuatro tablas externas de Glue con las particiones que existen para cada entidad. El nombre de la base lleva un sufijo por equipo. En Athena, elegí ese workgroup, el catálogo `AwsDataCatalog` y la base indicada por el output `database`.
+La segunda etapa toma el bucket y la región del estado local de la primera. Crea un workgroup SQL de Athena, un bucket para resultados y modelos, y cuatro tablas externas de Glue con las particiones que existen para cada entidad. El nombre de la base lleva un sufijo por equipo. En la consola de Athena, seleccioná Norte de Virginia (`us-east-1`) y elegí ese workgroup, el catálogo `AwsDataCatalog` y la base indicada por el output `database`.
 
 ```sql
 SELECT op, pedido_id, estado, "$path" AS archivo
