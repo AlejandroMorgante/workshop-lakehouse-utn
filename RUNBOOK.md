@@ -22,6 +22,8 @@ Comprobá que `Account` y `Arn` correspondan al sandbox antes del primer apply. 
 
 El administrador del sandbox debe habilitar el inicio de sesión local para tu identidad IAM. [Requisitos de AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html#cli-configure-sign-in-prerequisites)
 
+En las PCs compartidas de la UTN, usá la cuenta temporal del sistema si está disponible. Para el acceso web, usá una ventana privada o de invitado y evitá guardar contraseñas. Si el CLI abre el navegador habitual, copiá la URL de autorización en la ventana privada antes de identificarte.
+
 ## 1. Cargar la landing
 
 **Terminal.** Revisá el plan que presenta cada apply antes de confirmarlo.
@@ -155,3 +157,10 @@ terraform -chdir=infra/01-landing destroy
 ```
 
 **Comprobación.** Ejecutá `terraform -chdir=infra/02-athena state list` y `terraform -chdir=infra/01-landing state list`. Ambos estados deben quedar vacíos.
+
+## Antes de dejar la PC del laboratorio
+
+1. Completá la limpieza de AWS y verificá ambos estados de Terraform antes de cerrar sesión o borrar archivos.
+2. En la terminal que usaste para el taller, ejecutá `aws logout`. Si elegiste un perfil por nombre, usá `aws logout --profile workshop` con el nombre correspondiente. Si entraste con IAM Identity Center, usá `aws sso logout`.
+3. Cerrá sesión en la consola web de AWS y en el proveedor de identidad si lo usaste. Cerrá todas las ventanas privadas o de invitado que abriste.
+4. Retirá los archivos de tu práctica (clon, estados de Terraform y descargas de Athena) y cerrá la sesión del sistema operativo. Si la UTN usa perfiles de sistema descartables, seguí el procedimiento del laboratorio para restablecerlos. El logout del CLI borra las credenciales en caché de esa sesión; la configuración del perfil y los archivos de trabajo pueden permanecer en disco. Conservá la configuración de AWS que pertenezca al laboratorio o a otros usuarios.
