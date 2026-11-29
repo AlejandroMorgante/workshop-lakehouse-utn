@@ -1,6 +1,6 @@
-# Workshop 2 · Construcción de un lakehouse de ventas en AWS
+# Workshop 2 · Lakehouse - Athena SQL + Glue Data Catalog + Lake Formation
 
-¿Cómo pasamos de los cambios del OLTP a responder cuánto vendimos por categoría y por mes? Vamos a construir un lakehouse con S3, Glue Data Catalog, un workgroup de Athena SQL y dbt Core. Al final, un analista podrá consultar el modelo estrella de Gold con permisos de Lake Formation.
+Terraform crea la landing en S3, registra las cuatro tablas del OLTP en Glue Data Catalog y configura el workgroup de Athena SQL. dbt Core materializa las capas Bronze y Silver y el esquema estrella de Gold como tablas Iceberg. Lake Formation controla el acceso de lectura a Gold.
 
 ```sh
 git clone https://github.com/AlejandroMorgante/workshop-lakehouse-utn.git
