@@ -11,18 +11,16 @@ git clone https://github.com/AlejandroMorgante/workshop-lakehouse-utn.git
 cd workshop-lakehouse-utn
 ```
 
-Usá AWS CLI 2.32.0 o superior, Terraform 1.7 o superior (serie 1.x) y Python con venv. Para ingresar con tu usuario o rol de la consola, abrí la sesión y elegí la cuenta del sandbox en el navegador. Si te pide región, indicá la asignada por el instructor.
+Usá AWS CLI 2.32.0 o superior, Terraform 1.7 o superior (serie 1.x) y Python con venv.
 
-```sh
-aws login
-aws sts get-caller-identity
-```
+1. **En Google Chrome**, abrí el menú ⋮ y elegí **Nueva ventana de incógnito**. El atajo es `Ctrl + Mayús + N` en Windows/Linux o `⌘ + Mayús + N` en macOS.
+2. **En la terminal**, ejecutá `aws login`. Si te pide región, elegí la asignada por el instructor. Si el CLI abre una pestaña normal, cerrala sin identificarte y pegá en la ventana de incógnito la URL de autorización que aparece en la terminal.
+3. **En incógnito**, iniciá sesión con la cuenta del sandbox y autorizá el acceso. Usá esa ventana también para la consola de Athena y Lake Formation.
+4. **En la misma terminal**, ejecutá `aws sts get-caller-identity`. Verificá que `Account` y `Arn` correspondan al sandbox antes de aplicar Terraform.
 
-Comprobá que `Account` y `Arn` correspondan al sandbox antes del primer apply. El CLI usa el perfil activo (por defecto, `default`). Si querés un perfil dedicado, exportá `AWS_PROFILE=workshop` antes del login y usá esa terminal para Terraform y dbt. Si el instructor te dio un perfil de IAM Identity Center, exportá su nombre en `AWS_PROFILE` y usá `aws sso login`.
+El CLI usa el perfil activo. Si el instructor te asignó un perfil, exportá `AWS_PROFILE` con ese nombre antes del login. Para un perfil de IAM Identity Center, usá `aws sso login` en el paso 2 y completá la autorización en incógnito.
 
 El administrador del sandbox debe habilitar el inicio de sesión local para tu identidad IAM. [Requisitos de AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html#cli-configure-sign-in-prerequisites)
-
-En las PCs compartidas de la UTN, usá la cuenta temporal del sistema si está disponible. Para el acceso web, usá una ventana privada o de invitado y evitá guardar contraseñas. Si el CLI abre el navegador habitual, copiá la URL de autorización en la ventana privada antes de identificarte.
 
 ## 1. Cargar la landing
 
@@ -160,7 +158,7 @@ terraform -chdir=infra/01-landing destroy
 
 ## Antes de dejar la PC del laboratorio
 
-1. Completá la limpieza de AWS y verificá ambos estados de Terraform antes de cerrar sesión o borrar archivos.
-2. En la terminal que usaste para el taller, ejecutá `aws logout`. Si elegiste un perfil por nombre, usá `aws logout --profile workshop` con el nombre correspondiente. Si entraste con IAM Identity Center, usá `aws sso logout`.
-3. Cerrá sesión en la consola web de AWS y en el proveedor de identidad si lo usaste. Cerrá todas las ventanas privadas o de invitado que abriste.
-4. Retirá los archivos de tu práctica (clon, estados de Terraform y descargas de Athena) y cerrá la sesión del sistema operativo. Si la UTN usa perfiles de sistema descartables, seguí el procedimiento del laboratorio para restablecerlos. El logout del CLI borra las credenciales en caché de esa sesión; la configuración del perfil y los archivos de trabajo pueden permanecer en disco. Conservá la configuración de AWS que pertenezca al laboratorio o a otros usuarios.
+1. Completá la limpieza de AWS de la sección anterior. Si un `destroy` falla, conservá la carpeta del taller para poder reintentarlo.
+2. Cuando ambos estados estén vacíos, salí de la raíz del clon con `cd ..`. Desde el explorador de archivos, eliminá tu carpeta `workshop-lakehouse-utn/`, incluidos los estados locales, sus backups y los directorios `.terraform/`. Si usaste la papelera, eliminá de ella únicamente esa carpeta.
+3. En la misma terminal y con el perfil del taller, ejecutá `aws logout`. Si ingresaste con `aws sso login`, ejecutá `aws sso logout`.
+4. Cerrá **todas las ventanas de incógnito** de Chrome que usaste en la PC y cerrá la terminal.
