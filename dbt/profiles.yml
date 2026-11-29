@@ -8,5 +8,5 @@ workshop_pedidos:
       schema: "{{ env_var('GLUE_DATABASE') }}"
       work_group: "{{ env_var('ATHENA_WORKGROUP') }}"
       s3_staging_dir: "s3://{{ env_var('BUCKET_CONSULTAS') }}/resultados/"
-      s3_data_dir: "s3://{{ env_var('BUCKET_CONSULTAS') }}/bronze/"
+      s3_data_dir: "s3://{{ env_var('BUCKET_CONSULTAS') }}/modelos/"
       threads: 1

@@ -5,7 +5,7 @@ resource "aws_s3_bucket" "landing" {
 }
 
 locals {
-  archivos = fileset("${path.module}/../../data", "ventas/pedidos/**/*.csv")
+  archivos = fileset("${path.module}/../../data", "tienda/*/**/*.csv")
 }
 
 resource "aws_s3_object" "pedido" {
@@ -28,5 +28,5 @@ output "region" {
 }
 
 output "particiones" {
-  value = sort(distinct([for archivo in local.archivos : trimprefix(dirname(archivo), "ventas/pedidos/")]))
+  value = sort(distinct([for archivo in local.archivos : trimprefix(dirname(archivo), "tienda/")]))
 }

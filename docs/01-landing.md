@@ -1,17 +1,20 @@
 # 1. Recibir pedidos en S3
 
-En el escenario del taller, DMS entrega una carga inicial y luego registra los cambios de la tabla de origen. El primer apply reproduce esa entrega con los CSV incluidos en el repositorio. En `ventas/pedidos/`, **ventas** es el esquema y **pedidos** es la tabla.
+El apply reproduce una entrega de DMS en el esquema `tienda` del workshop 1. Cada tabla conserva el orden y los nombres de sus columnas de origen. Los CSV empiezan con el indicador de operación y vienen sin encabezado.
 
 ```sh
 terraform -chdir=infra/01-landing init
 terraform -chdir=infra/01-landing apply
-aws s3 ls "s3://$(terraform -chdir=infra/01-landing output -raw bucket)/ventas/pedidos/" --recursive
+aws s3 ls "s3://$(terraform -chdir=infra/01-landing output -raw bucket)/tienda/" --recursive
 ```
 
-| Prefijo dentro de ventas/pedidos/ | Archivo | Contenido |
-| --- | --- | --- |
-| 0/0/0/ | LOAD00000001.csv | Estado inicial de los pedidos 1001 y 1002 |
-| 2026/11/20/ | 20261120-1015300000.csv | Pago del pedido 1001 y alta del 1003 |
-| 2026/11/21/ | 20261121-0842000000.csv | Envío del pedido 1001 y baja del 1003 |
+Cada entidad tiene una carga inicial en `0/0/0/LOAD00000001.csv`. Los cambios posteriores usan prefijos por día de commit. Abrí los archivos en [data/tienda](../data/tienda) y seguí estas relaciones:
 
-En nuestra landing, la carga inicial ocupa la partición especial `0/0/0/`. Las carpetas con fecha agrupan los cambios por día de commit. Los CSV del ejercicio usan el mismo orden de columnas y vienen sin encabezado. La primera columna contiene la operación (`I` alta, `U` actualización, `D` baja), seguida de `pedido_id`, `cliente_id` y `estado`. La carga inicial incluye `I`, como en una entrega con `IncludeOpForFullLoad=true`.
+| Tabla | Clave | Qué contiene |
+| --- | --- | --- |
+| clientes | cliente_id | Nombre y ciudad del comprador |
+| productos | producto_id | Categoría, precio de catálogo y stock |
+| pedidos | pedido_id | Cliente, estado y fechas de la cabecera |
+| items_pedido | item_id | Pedido, producto, cantidad y precio de la operación |
+
+Buscá el pedido 1001, sus dos líneas iniciales y el producto de cada una. El primer lote de cambios ajusta una cantidad; el segundo elimina una línea. En los archivos permanecen las imágenes originales y los cambios. El precio de catálogo también cambia, por lo que calcular ventas con ese precio alteraría el importe histórico.

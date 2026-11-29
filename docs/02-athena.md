@@ -6,7 +6,7 @@ terraform -chdir=infra/02-athena apply
 terraform -chdir=infra/02-athena output
 ```
 
-La segunda etapa toma el bucket y la región del estado local de la primera. Crea un workgroup SQL de Athena, un bucket para resultados y modelos, y una tabla externa de Glue con las tres particiones registradas. El nombre de la base lleva un sufijo por equipo. En Athena, elegí ese workgroup, el catálogo `AwsDataCatalog` y la base indicada por el output `database`.
+La segunda etapa toma el bucket y la región del estado local de la primera. Crea un workgroup SQL de Athena, un bucket para resultados y modelos, y cuatro tablas externas de Glue con las particiones que existen para cada entidad. El nombre de la base lleva un sufijo por equipo. En Athena, elegí ese workgroup, el catálogo `AwsDataCatalog` y la base indicada por el output `database`.
 
 ```sql
 SELECT op, pedido_id, estado, "$path" AS archivo
@@ -16,3 +16,5 @@ ORDER BY anio, mes, dia;
 ```
 
 Deberías ver tres filas para el mismo pedido: pendiente (I), pagado (U) y enviado (U). Compará la ruta de cada fila con las tres claves de S3 de la etapa 1.
+
+Desde el editor de Athena ejecutá `SHOW TABLES` y verificá que figuren clientes, productos, pedidos e items_pedido. Este mismo workgroup ejecutará los modelos SQL de dbt.
