@@ -70,27 +70,15 @@ aws iam list-attached-role-policies --role-name "$ROL"
 aws iam delete-role --role-name "$ROL"
 ```
 
-## 4. Vaciá los prefijos del taller
+## 4. Revisá qué contiene el bucket de consultas
 
-Volvé al perfil constructor. Confirmá que BUCKET coincide con el output bucket_consultas. Este inventario abarca resultados de Athena y objetos residuales de dbt. Los comandos funcionan en Bash/Zsh y PowerShell.
+Volvé al perfil constructor y verificá el bucket_consultas de tu equipo. Al destruir este bucket dedicado, Terraform elimina todos los objetos que queden dentro, incluidos resultados de Athena y archivos residuales de dbt. Si encontrás datos ajenos al taller, detenete antes de aplicar el plan.
 
 ```sh
 aws s3 ls "s3://${BUCKET}/" --recursive
-aws s3 rm "s3://${BUCKET}/resultados/" --recursive --dryrun
-aws s3 rm "s3://${BUCKET}/resultados-analista/" --recursive --dryrun
-aws s3 rm "s3://${BUCKET}/modelos/" --recursive --dryrun
 ```
 
-Después de revisar los nombres, ejecutá:
-
-```sh
-aws s3 rm "s3://${BUCKET}/resultados/" --recursive
-aws s3 rm "s3://${BUCKET}/resultados-analista/" --recursive
-aws s3 rm "s3://${BUCKET}/modelos/" --recursive
-aws s3 ls "s3://${BUCKET}/" --recursive
-```
-
-La última consulta debe quedar vacía. Si quedan otros prefijos, identificá su dueño. Si configuraste resultados del analista en otra ubicación, limpiá solo el prefijo dedicado a esta práctica.
+Si el bucket ya existía antes de este cambio, revisá y aplicá un plan normal de etapa 2 con el mismo estado y equipo para guardar force_destroy en el estado antes de planificar la destrucción. Si el plan propone reemplazos inesperados, no lo apliques.
 
 ## 5. Revisá el plan de destrucción y aplicalo
 

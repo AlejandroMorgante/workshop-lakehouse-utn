@@ -22,6 +22,7 @@ locals {
 
 resource "aws_s3_bucket" "consultas" {
   bucket_prefix = "workshop2-consultas-"
+  force_destroy = true
 }
 
 resource "aws_athena_workgroup" "taller" {
