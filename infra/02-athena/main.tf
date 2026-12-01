@@ -22,8 +22,10 @@ resource "aws_s3_bucket" "consultas" {
 }
 
 resource "aws_athena_workgroup" "taller" {
-  name = "pedidos-${local.sufijo}"
+  name          = "pedidos-${local.sufijo}"
+  force_destroy = true
   configuration {
+    enforce_workgroup_configuration = false
     engine_version {
       selected_engine_version = "Athena engine version 3"
     }
