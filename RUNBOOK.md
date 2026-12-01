@@ -148,32 +148,7 @@ SELECT * FROM slv_items_pedido LIMIT 1;
 
 ## Limpieza
 
-1. Como administrador, revocá los grants del ejercicio y retirá el registro de la ubicación si lo creaste para el taller.
-2. En Athena, volvé a la identidad constructora y verificá que la base seleccionada sea la del equipo. Eliminá únicamente las tablas Iceberg creadas por dbt, una sentencia por ejecución.
-
-```sql
-DROP TABLE IF EXISTS dim_cliente;
-DROP TABLE IF EXISTS dim_fecha;
-DROP TABLE IF EXISTS dim_producto;
-DROP TABLE IF EXISTS fct_ventas;
-DROP TABLE IF EXISTS slv_clientes;
-DROP TABLE IF EXISTS slv_items_pedido;
-DROP TABLE IF EXISTS slv_pedidos;
-DROP TABLE IF EXISTS slv_productos;
-DROP TABLE IF EXISTS brz_clientes;
-DROP TABLE IF EXISTS brz_items_pedido;
-DROP TABLE IF EXISTS brz_pedidos;
-DROP TABLE IF EXISTS brz_productos;
-```
-
-3. Vaciá el bucket indicado por `terraform -chdir=infra output -raw bucket_consultas` desde S3. Limpiá también los resultados del analista correspondientes al taller.
-4. Desde la raíz, con el perfil constructor, ejecutá el destroy de la raíz y revisá los nombres antes de confirmar:
-
-```sh
-terraform -chdir=infra destroy -var=etapa=2
-```
-
-**Comprobación.** Ejecutá `terraform -chdir=infra state list`. El estado debe quedar vacío.
+Seguí la [secuencia de limpieza](docs/limpieza.md) con el mismo estado del taller. Incluye el detalle de los recursos y los comandos para Bash/Zsh y PowerShell.
 
 ## Antes de dejar la PC del laboratorio
 

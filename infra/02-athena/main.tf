@@ -25,7 +25,8 @@ resource "aws_s3_bucket" "consultas" {
 }
 
 resource "aws_athena_workgroup" "taller" {
-  name = var.equipo == "" ? "utn-workshop-lakehouse" : "utn-workshop-lakehouse-${var.equipo}"
+  force_destroy = true # Incluye el historial de consultas al retirar este workgroup.
+  name          = var.equipo == "" ? "utn-workshop-lakehouse" : "utn-workshop-lakehouse-${var.equipo}"
   configuration {
     engine_version {
       selected_engine_version = "Athena engine version 3"
