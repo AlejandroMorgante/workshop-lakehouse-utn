@@ -136,15 +136,7 @@ cd ..
 
 ## 5. Probar permisos con Lake Formation
 
-**Consola de Lake Formation, administrador.** Prepará el rol analista del equipo y su ubicación de resultados siguiendo la [guía de gobierno](docs/05-gobierno.md). Registrá el prefijo de modelos del taller y concedé al analista DESCRIBE en la base y SELECT en `dim_cliente`, `dim_producto`, `dim_fecha` y `fct_ventas`. Si usás acceso híbrido, completá la activación para ese rol y esos recursos. Esta etapa es manual.
-
-**Consola de Athena, rol analista.** Elegí el workgroup y la base del taller, usá la ubicación privada de resultados del analista y desactivá la reutilización de resultados. Ejecutá [ventas_gold.sql](consultas/ventas_gold.sql) y luego:
-
-```sql
-SELECT * FROM slv_items_pedido LIMIT 1;
-```
-
-**Comprobación.** Gold devuelve los tres subtotales anteriores. La lectura de Silver debe fallar por autorización. Si fallan ambas consultas, verificá primero identidad, workgroup y acceso a la ubicación de resultados.
+Seguí la [prueba antes y después del grant](docs/05-gobierno.md). En la etapa 5 Terraform registra los modelos en Lake Formation y configura los roles y el workgroup del analista. La CLI asume el mismo rol en ambas pruebas. Primero Gold debe fallar por permisos. Después de aplicar los cuatro grants SELECT, Gold debe devolver los tres subtotales y Silver debe seguir restringida.
 
 ## Limpieza
 

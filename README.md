@@ -1,7 +1,7 @@
 # Workshop 2 · Lakehouse  
 ## Athena SQL + Glue Data Catalog + Lake Formation
 
-Terraform crea la landing en S3, registra las cuatro tablas del OLTP en Glue Data Catalog y configura el workgroup de Athena SQL. dbt Core materializa las capas Bronze y Silver y el esquema estrella de Gold como tablas Iceberg. Lake Formation controla el acceso de lectura a Gold.
+Terraform crea la landing en S3, registra las cuatro tablas del OLTP en Glue Data Catalog y configura el workgroup de Athena SQL. dbt Core materializa las capas Bronze y Silver y el esquema estrella de Gold como tablas Iceberg. En la etapa 5, Terraform registra los modelos en Lake Formation, crea los roles y administra el acceso de lectura a Gold.
 
 **[Abrir el runbook paso a paso](RUNBOOK.md)** · Comandos de Terraform y dbt, consultas en Athena, prueba de permisos y limpieza.
 

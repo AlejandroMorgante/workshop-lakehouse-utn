@@ -10,7 +10,7 @@ terraform -chdir=infra output
 terraform -chdir=infra state list
 ```
 
-Si solo aplicaste Landing, pasá al paso 5 con `-var=etapa=1`. Terraform administra ese bucket y sus diez CSV. Desde la etapa 2 también administra el bucket de consultas, el workgroup (incluido su historial), la base de Glue, las cuatro tablas externas y sus particiones. Los modelos de dbt, los archivos de resultados y los permisos creados a mano quedan fuera del estado.
+Si solo aplicaste Landing, pasá al paso 5 con `-var=etapa=1`. Terraform administra ese bucket y sus diez CSV. Desde la etapa 2 también administra el bucket de consultas, el workgroup (incluido su historial), la base de Glue, las cuatro tablas externas y sus particiones. Los modelos de dbt, los archivos de resultados quedan fuera del estado.
 
 Para la etapa 2 en adelante, guardá los nombres de los outputs en esta terminal.
 
@@ -19,7 +19,6 @@ Para la etapa 2 en adelante, guardá los nombres de los outputs en esta terminal
 ```sh
 BASE=$(terraform -chdir=infra output -raw database)
 BUCKET=$(terraform -chdir=infra output -raw bucket_consultas)
-ROL="analista-${BASE}"
 ```
 
 **Windows · PowerShell**
@@ -27,10 +26,19 @@ ROL="analista-${BASE}"
 ```powershell
 $BASE = terraform -chdir=infra output -raw database
 $BUCKET = terraform -chdir=infra output -raw bucket_consultas
-$ROL = "analista-${BASE}"
 ```
 
-## 2. Eliminá las tablas que creó dbt
+## 2. Retirá Gobernanza si aplicaste la etapa 5
+
+Con el perfil constructor, volvé a la etapa 2 antes de eliminar tablas Iceberg. El plan retira los grants, el registro, los roles del taller y el workgroup del analista. Verificá que conserva Landing y Catálogo.
+
+```sh
+terraform -chdir=infra plan "-var=etapa=2" "-out=retirar-gobierno.tfplan"
+terraform -chdir=infra show "retirar-gobierno.tfplan"
+terraform -chdir=infra apply "retirar-gobierno.tfplan"
+```
+
+## 3. Eliminá las tablas que creó dbt
 
 Si ejecutaste dbt, abrí Athena con la identidad constructora. Elegí el workgroup y la base de tus outputs. Ejecutá `SHOW TABLES;` y revisá los nombres. Si hay tablas ajenas al taller, detené la limpieza antes de borrar la base. Ejecutá una sentencia por vez. Athena elimina también los datos de cada tabla Iceberg.
 
@@ -47,27 +55,6 @@ DROP TABLE IF EXISTS brz_clientes;
 DROP TABLE IF EXISTS brz_items_pedido;
 DROP TABLE IF EXISTS brz_pedidos;
 DROP TABLE IF EXISTS brz_productos;
-```
-
-## 3. Retirá lo que configuraste en Gobernanza
-
-Solo si hiciste la etapa 5. Con la identidad administradora, abrí Lake Formation y revisá los permisos del rol indicado por `$ROL`. Retirá sus grants del taller (DESCRIBE en la base y SELECT en las cuatro Gold si todavía aparecen), y los opt-ins que hayas creado para ese rol. Retirá el registro de S3 **solo si lo registraste para el ejercicio** y coincide exactamente con el ARN listado:
-
-```sh
-aws lakeformation list-resources --query 'ResourceInfoList[].ResourceArn'
-aws lakeformation deregister-resource --resource-arn "arn:aws:s3:::${BUCKET}/modelos"
-```
-
-Si creaste un rol dedicado al ejercicio, inspeccioná sus políticas. Para cada política inline del ejercicio ejecutá `aws iam delete-role-policy --role-name "$ROL" --policy-name NOMBRE`. Para cada política adjunta ejecutá `aws iam detach-role-policy --role-name "$ROL" --policy-arn ARN` con el valor listado. Eliminá únicamente el rol creado para el taller. Si usaste uno existente, conservá el rol y retirá solo los accesos que agregaste.
-
-```sh
-aws iam get-role --role-name "$ROL"
-aws iam list-role-policies --role-name "$ROL"
-aws iam list-attached-role-policies --role-name "$ROL"
-```
-
-```sh
-aws iam delete-role --role-name "$ROL"
 ```
 
 ## 4. Revisá qué contiene el bucket de consultas

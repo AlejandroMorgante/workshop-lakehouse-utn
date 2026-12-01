@@ -18,10 +18,10 @@ variable "equipo" {
 
 variable "etapa" {
   type        = number
-  description = "Etapa acumulativa del taller: 1 para landing, 2 para landing y Athena."
+  description = "Etapa acumulativa del taller: 1 para landing, 2 para Athena y 5 para gobernanza después de construir Gold."
   validation {
-    condition     = contains([1, 2], var.etapa)
-    error_message = "Elegí la etapa 1 o 2."
+    condition     = contains([1, 2, 5], var.etapa)
+    error_message = "Elegí la etapa 1, 2 o 5."
   }
 }
 
@@ -31,8 +31,23 @@ module "landing" {
 
 module "athena" {
   source      = "./02-athena"
-  count       = var.etapa == 2 ? 1 : 0
+  count       = var.etapa >= 2 ? 1 : 0
   equipo      = var.equipo
   bucket      = module.landing.bucket
   particiones = module.landing.particiones
+}
+
+variable "autorizar_gold" {
+  type        = bool
+  default     = false
+  description = "En la etapa 5, concede SELECT al analista sobre las cuatro tablas Gold."
+}
+
+module "gobierno" {
+  source         = "./05-gobierno"
+  count          = var.etapa == 5 ? 1 : 0
+  bucket         = module.athena[0].bucket_consultas
+  database       = module.athena[0].database
+  workgroup      = module.athena[0].workgroup
+  autorizar_gold = var.autorizar_gold
 }

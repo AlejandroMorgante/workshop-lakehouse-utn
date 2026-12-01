@@ -21,3 +21,11 @@ output "workgroup" {
 output "bucket_consultas" {
   value = one(module.athena[*].bucket_consultas)
 }
+
+output "rol_analista_arn" {
+  value = one(module.gobierno[*].rol_arn)
+}
+
+output "workgroup_analista" {
+  value = one(module.gobierno[*].workgroup)
+}

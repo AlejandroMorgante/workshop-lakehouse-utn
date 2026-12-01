@@ -1,4 +1,10 @@
 mock_provider "aws" {
+  mock_data "aws_caller_identity" {
+    defaults = { arn = "arn:aws:iam::123456789012:user/instructor", account_id = "123456789012" }
+  }
+  mock_data "aws_iam_session_context" {
+    defaults = { issuer_arn = "arn:aws:iam::123456789012:user/instructor" }
+  }
   mock_resource "aws_s3_bucket" {
     defaults = { id = "workshop2-landing-prueba" }
   }
@@ -31,5 +37,14 @@ run "cuenta_compartida" {
   assert {
     condition     = output.workgroup == "utn-workshop-lakehouse-azul" && output.database == "ventas_azul"
     error_message = "La base y el workgroup deben distinguir al equipo en una cuenta compartida."
+  }
+}
+
+run "gobernanza_acumulativa" {
+  command = plan
+  variables { etapa = 5 }
+  assert {
+    condition     = output.database == "ventas" && output.workgroup == "utn-workshop-lakehouse" && output.workgroup_analista == "utn-workshop-lakehouse-analista"
+    error_message = "Gobernanza conserva el catálogo y separa los resultados del analista."
   }
 }
