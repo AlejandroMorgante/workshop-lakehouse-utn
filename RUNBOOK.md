@@ -1,6 +1,6 @@
 # Runbook · Lakehouse en AWS
 
-Seguí los bloques de terminal en Bash o Zsh y ejecutá cada sentencia SQL por separado en el editor de Athena. Usá la misma cuenta, región y copia del repositorio durante la práctica. Conservá el archivo de estado de Terraform hasta la limpieza.
+Usá Bash, Zsh o PowerShell para los comandos de terminal y ejecutá cada sentencia SQL por separado en el editor de Athena. Usá la misma cuenta, región y copia del repositorio durante la práctica. Conservá el archivo de estado de Terraform hasta la limpieza.
 
 ## Preparar el entorno
 
@@ -20,6 +20,15 @@ Usá AWS CLI 2.32.0 o superior, Terraform 1.7 o superior (serie 1.x) y Python co
    export AWS_PROFILE=workshop
    export AWS_REGION=us-east-1
    export AWS_DEFAULT_REGION=us-east-1
+   aws login
+   ```
+
+   En PowerShell, usá:
+
+   ```powershell
+   $env:AWS_PROFILE = "workshop"
+   $env:AWS_REGION = "us-east-1"
+   $env:AWS_DEFAULT_REGION = "us-east-1"
    aws login
    ```
 
@@ -45,6 +54,13 @@ En una cuenta recién preparada, buscá un bucket de landing y diez objetos CSV 
 ```sh
 terraform -chdir=infra apply etapa-1.tfplan
 aws s3 ls "s3://$(terraform -chdir=infra output -raw bucket)/tienda/" --recursive
+```
+
+En PowerShell, reemplazá el listado de S3 por:
+
+```powershell
+$bucket = terraform -chdir=infra output -raw bucket
+aws s3 ls "s3://$bucket/tienda/" --recursive
 ```
 
 **Comprobación.** Deben aparecer cuatro prefijos bajo `tienda/`, uno por entidad, y diez CSV en total. Cada entidad incluye un `0/0/0/LOAD00000001.csv`.
@@ -81,13 +97,34 @@ ORDER BY anio, mes, dia;
 
 ## 3. Construir Bronze y Silver
 
-**Terminal.** Desde la raíz, prepará el entorno dbt una vez:
+**Terminal.** Desde la raíz, prepará el entorno dbt una vez. En Bash o Zsh:
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install dbt-core dbt-athena
+python -m pip install dbt-core dbt-athena "boto3[crt]"
 ```
+
+En Git Bash con Python para Windows, usá `source .venv/Scripts/activate` para activar el entorno.
+
+En Windows, también podés ejecutar dbt directamente desde PowerShell. Desde la raíz:
+
+```powershell
+$env:AWS_REGION = terraform -chdir=infra output -raw region
+$env:GLUE_DATABASE = terraform -chdir=infra output -raw database
+$env:ATHENA_WORKGROUP = terraform -chdir=infra output -raw workgroup
+$env:BUCKET_CONSULTAS = terraform -chdir=infra output -raw bucket_consultas
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install dbt-core dbt-athena "boto3[crt]"
+.\.venv\Scripts\dbt.exe debug --project-dir dbt --profiles-dir dbt
+.\.venv\Scripts\dbt.exe run --select path:models/bronze --project-dir dbt --profiles-dir dbt
+.\.venv\Scripts\dbt.exe run --select path:models/silver --project-dir dbt --profiles-dir dbt
+```
+
+Para construir y probar Gold en PowerShell, usá el mismo ejecutable con
+`.\.venv\Scripts\dbt.exe build --select path:models/gold --project-dir dbt --profiles-dir dbt`.
+
+En Bash o Zsh, seguí con los comandos de abajo.
 
 Cargá las variables de conexión desde los outputs. Si retomás en otra terminal, reactivá `.venv` y volvé a exportar estas variables con el mismo perfil AWS.
 
@@ -167,11 +204,14 @@ DROP TABLE IF EXISTS brz_productos;
 ```
 
 3. Vaciá el bucket indicado por `terraform -chdir=infra output -raw bucket_consultas` desde S3. Limpiá también los resultados del analista correspondientes al taller.
-4. Desde la raíz, con el perfil constructor, ejecutá el destroy de la raíz y revisá los nombres antes de confirmar:
+4. Eliminá el rol IAM del analista si lo creaste exclusivamente para esta práctica.
+5. Desde la raíz, con el perfil constructor, ejecutá el destroy de la raíz y revisá los nombres antes de confirmar:
 
 ```sh
 terraform -chdir=infra destroy -var=etapa=2
 ```
+
+Si solo aplicaste la etapa 1, ejecutá `terraform -chdir=infra destroy -var=etapa=1` para retirar la landing.
 
 **Comprobación.** Ejecutá `terraform -chdir=infra state list`. El estado debe quedar vacío.
 

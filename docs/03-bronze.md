@@ -5,8 +5,10 @@ Desde la raíz del proyecto, con el mismo perfil AWS y un entorno Python que ten
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install dbt-core dbt-athena
+python -m pip install dbt-core dbt-athena "boto3[crt]"
 ```
+
+En Git Bash con Python para Windows, activá el entorno con `source .venv/Scripts/activate`. Para PowerShell, seguí los comandos del [runbook](../RUNBOOK.md#3-construir-bronze-y-silver).
 
 Luego ejecutá:
 
