@@ -1,3 +1,7 @@
+variable "equipo" {
+  type = string
+}
+
 variable "bucket" {
   type = string
 }
@@ -14,7 +18,6 @@ locals {
     pedidos      = ["op", "pedido_id", "cliente_id", "estado", "creado_en", "actualizado_en"]
     items_pedido = ["op", "item_id", "pedido_id", "producto_id", "cantidad", "precio_unitario"]
   }
-  sufijo = trimprefix(var.bucket, "workshop2-landing-")
 }
 
 resource "aws_s3_bucket" "consultas" {
@@ -22,7 +25,7 @@ resource "aws_s3_bucket" "consultas" {
 }
 
 resource "aws_athena_workgroup" "taller" {
-  name = "pedidos-${local.sufijo}"
+  name = var.equipo == "" ? "utn-workshop-lakehouse" : "utn-workshop-lakehouse-${var.equipo}"
   configuration {
     engine_version {
       selected_engine_version = "Athena engine version 3"
@@ -34,7 +37,7 @@ resource "aws_athena_workgroup" "taller" {
 }
 
 resource "aws_glue_catalog_database" "ventas" {
-  name = "ventas_${local.sufijo}"
+  name = var.equipo == "" ? "ventas" : "ventas_${var.equipo}"
 }
 
 resource "aws_glue_catalog_table" "landing" {

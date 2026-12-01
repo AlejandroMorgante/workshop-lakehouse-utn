@@ -17,7 +17,19 @@ run "athena" {
   command = apply
   variables { etapa = 2 }
   assert {
-    condition     = output.bucket == run.landing.bucket && output.workgroup != null && output.database != null
+    condition     = output.bucket == run.landing.bucket && output.workgroup == "utn-workshop-lakehouse" && output.database == "ventas"
     error_message = "La segunda etapa debe conservar Landing y habilitar el catálogo y el workgroup."
+  }
+}
+
+run "cuenta_compartida" {
+  command = plan
+  variables {
+    etapa  = 2
+    equipo = "azul"
+  }
+  assert {
+    condition     = output.workgroup == "utn-workshop-lakehouse-azul" && output.database == "ventas_azul"
+    error_message = "La base y el workgroup deben distinguir al equipo en una cuenta compartida."
   }
 }

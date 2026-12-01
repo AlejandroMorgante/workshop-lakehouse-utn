@@ -1,5 +1,19 @@
 provider "aws" {
   region = "us-east-1"
+
+  default_tags {
+    tags = { Workshop = "utn-workshop-lakehouse" }
+  }
+}
+
+variable "equipo" {
+  type        = string
+  default     = ""
+  description = "Identificador opcional para separar los equipos que comparten cuenta y región."
+  validation {
+    condition     = can(regex("^[a-z0-9]{0,24}$", var.equipo))
+    error_message = "Usá hasta 24 letras minúsculas o dígitos para el equipo."
+  }
 }
 
 variable "etapa" {
@@ -18,6 +32,7 @@ module "landing" {
 module "athena" {
   source      = "./02-athena"
   count       = var.etapa == 2 ? 1 : 0
+  equipo      = var.equipo
   bucket      = module.landing.bucket
   particiones = module.landing.particiones
 }
