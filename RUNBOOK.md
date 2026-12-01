@@ -140,7 +140,7 @@ Seguí la [prueba antes y después del grant](docs/05-gobierno.md). En la etapa 
 
 ## Limpieza
 
-Seguí la [secuencia de limpieza](docs/limpieza.md) con el mismo estado del taller. Incluye el detalle de los recursos y los comandos para Bash/Zsh y PowerShell.
+Seguí la [secuencia de limpieza](docs/limpieza.md) con el mismo estado del taller. Ejecutá `python scripts/limpiar.py` desde la raíz del clon.
 
 ## Antes de dejar la PC del laboratorio
 
