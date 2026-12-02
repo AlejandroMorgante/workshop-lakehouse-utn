@@ -1,0 +1,11 @@
+selectors:
+  - name: public
+    definition:
+      method: "config.lf_tags_config.tags.sensitivity_{{ env_var('GLUE_DATABASE') }}"
+      indirect_selection: empty
+      value: public
+  - name: unclassified
+    definition:
+      method: "config.lf_tags_config.tags.sensitivity_{{ env_var('GLUE_DATABASE') }}"
+      indirect_selection: empty
+      value: unclassified

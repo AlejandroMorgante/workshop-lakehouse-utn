@@ -13,6 +13,13 @@ En PowerShell usá `..\.venv\Scripts\dbt.exe` en lugar de `dbt` dentro de esa ca
 
 Las cuatro tablas Gold de este ejercicio usan datos ficticios y declaran public en su configuración dbt. Un modelo nuevo hereda unclassified, incluso dentro de Gold. En la etapa 5 el rol analista obtiene SELECT por esa etiqueta.
 
+Desde `dbt/`, listá los modelos por la clasificación declarada en el proyecto:
+
+```sh
+dbt --quiet ls --selector public --output name
+dbt --quiet ls --selector unclassified --output name
+```
+
 La tabla de hechos `fct_ventas` registra una fila por `item_id`, con cantidad, importe y claves hacia tres dimensiones. `dim_cliente` permite agrupar por ciudad, `dim_producto` por categoría y `dim_fecha` por año y mes. Las dimensiones de cliente y producto reflejan su estado vigente.
 
 En el editor SQL de Athena usá el mismo workgroup y la misma base para ejecutar [la consulta sobre Silver](../consultas/ventas_silver.sql) y [la consulta sobre Gold](../consultas/ventas_gold.sql). En Silver tenés que elegir pedidos elegibles, unir cabeceras y líneas y calcular la medida. En Gold esas decisiones ya están en la tabla de hechos.
