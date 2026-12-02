@@ -26,5 +26,5 @@ output "region" {
 }
 
 output "particiones" {
-  value = sort(distinct([for archivo in local.archivos : trimprefix(dirname(archivo), "tienda/")]))
+  value = sort(distinct([for archivo in local.archivos : trimprefix(replace(dirname(archivo), "\\", "/"), "tienda/")]))
 }
