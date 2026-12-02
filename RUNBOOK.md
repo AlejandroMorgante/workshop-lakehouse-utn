@@ -116,7 +116,7 @@ Después del build podés [abrir dbt docs y recorrer el linaje](docs/04-gold.md#
 
 ## 5. Probar permisos con Lake Formation
 
-Seguí la [prueba antes y después del grant](docs/05-gobierno.md). En la etapa 5 Terraform registra los modelos en Lake Formation y configura los roles y el workgroup del analista. La CLI asume el mismo rol en ambas pruebas. Primero Gold debe fallar por permisos. Después de conceder SELECT por el LF-Tag public, Gold debe devolver los tres subtotales y Silver debe seguir restringida.
+Seguí la [prueba antes y después del grant](docs/05-gobierno.md). En la etapa 5 Terraform registra los modelos en Lake Formation y configura los roles y el workgroup del analista. La CLI asume el mismo rol en ambas pruebas. Primero Gold debe fallar por permisos. Después de conceder SELECT por el LF-Tag public, la consulta a Gold debe devolver 214,00 y Silver debe seguir restringida.
 
 ## Limpieza
 
