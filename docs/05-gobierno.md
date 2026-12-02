@@ -22,18 +22,26 @@ aws sts get-caller-identity --profile workshop-analista --query Arn --output tex
 
 ## Consultar Gold antes del permiso
 
-El ARN debe contener assumed-role/analista-. Ejecutá esta consulta con ese perfil. Athena devuelve un QueryExecutionId.
+El ARN debe contener assumed-role/analista-. Ejecutá la consulta y guardá su ID en la misma terminal.
+
+Bash / Zsh
 
 ```sh
-aws athena start-query-execution --profile workshop-analista --work-group "$(terraform output -raw workgroup_analista)" --query-execution-context "Database=$(terraform output -raw database)" --query-string "SELECT sum(importe) FROM fct_ventas"
+query_id=$(aws athena start-query-execution --profile workshop-analista --work-group "$(terraform output -raw workgroup_analista)" --query-execution-context "Database=$(terraform output -raw database)" --query-string "SELECT sum(importe) FROM fct_ventas" --query QueryExecutionId --output text)
+```
+
+PowerShell
+
+```powershell
+$query_id = aws athena start-query-execution --profile workshop-analista --work-group "$(terraform output -raw workgroup_analista)" --query-execution-context "Database=$(terraform output -raw database)" --query-string "SELECT sum(importe) FROM fct_ventas" --query QueryExecutionId --output text
 ```
 
 ## Ver el estado
 
-Reemplazá ID_CONSULTA por el ID que devolvió Athena. Si sigue en QUEUED o RUNNING, repetí el comando. Esperá FAILED y revisá el motivo: debe corresponder al acceso a la tabla.
+Si figura QUEUED o RUNNING, repetí este comando. Antes del permiso, esperá FAILED y revisá que el motivo sea la falta de acceso a la tabla.
 
 ```sh
-aws athena get-query-execution --profile workshop-analista --query-execution-id ID_CONSULTA --query QueryExecution.Status --output table
+aws athena get-query-execution --profile workshop-analista --query-execution-id "$query_id" --query QueryExecution.Status --output table
 ```
 
 ## Conceder SELECT por LF-Tag
@@ -46,18 +54,26 @@ terraform apply "-var=etapa=5" "-var=autorizar_gold=true"
 
 ## Repetir la consulta
 
-Volvé a ejecutar el mismo SELECT sobre fct_ventas y consultá el estado con el nuevo ID. Cuando figure SUCCEEDED, leé el resultado: 214,00.
+Repetí el bloque de Gold en la misma terminal. La variable toma el nuevo ID y podés volver a usar el comando de estado. Cuando figure SUCCEEDED, leé el resultado: 214,00.
 
 ```sh
-aws athena get-query-results --profile workshop-analista --query-execution-id ID_CONSULTA --output table
+aws athena get-query-results --profile workshop-analista --query-execution-id "$query_id" --output table
 ```
 
 ## Probar una tabla unclassified
 
-Usá el mismo rol y workgroup para consultar Silver. Comprobá el estado con el ID de esta ejecución: debe fallar por permisos.
+Usá el mismo rol y workgroup para consultar Silver. Volvé a usar el comando de estado. Esta consulta debe fallar por permisos.
+
+Bash / Zsh
 
 ```sh
-aws athena start-query-execution --profile workshop-analista --work-group "$(terraform output -raw workgroup_analista)" --query-execution-context "Database=$(terraform output -raw database)" --query-string "SELECT item_id FROM slv_items_pedido LIMIT 1"
+query_id=$(aws athena start-query-execution --profile workshop-analista --work-group "$(terraform output -raw workgroup_analista)" --query-execution-context "Database=$(terraform output -raw database)" --query-string "SELECT item_id FROM slv_items_pedido LIMIT 1" --query QueryExecutionId --output text)
+```
+
+PowerShell
+
+```powershell
+$query_id = aws athena start-query-execution --profile workshop-analista --work-group "$(terraform output -raw workgroup_analista)" --query-execution-context "Database=$(terraform output -raw database)" --query-string "SELECT item_id FROM slv_items_pedido LIMIT 1" --query QueryExecutionId --output text
 ```
 
 Volvé a la raíz con `cd ..` para seguir con la [limpieza](limpieza.md).
