@@ -33,7 +33,7 @@ def dbt_environment():
 
 def main():
     stages = {
-        "bronze-silver": [("run", "--select", "path:models/bronze"), ("run", "--select", "path:models/silver")],
+        "bronze-silver": [("run", "--select", "tag:bronze"), ("run", "--select", "tag:silver")],
         "gold": [("build", "--select", "path:models/gold")],
         "limpiar": [("run-operation", "limpiar_modelos")],
     }

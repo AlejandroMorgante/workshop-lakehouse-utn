@@ -1,74 +1,81 @@
 # Conectar dbt Core y construir Bronze y Silver
 
-Abrí una terminal en la raíz de workshop-lakehouse-utn, donde están infra/ y dbt/. Si estás dentro de una de esas carpetas, volvé con `cd ..`. Si ya tenías el clon, actualizalo con `git pull --ff-only` para descargar el asistente scripts/dbt_lab.py. Todos los bloques empiezan y terminan en la raíz.
+Desde la raíz de workshop-lakehouse-utn, con el perfil AWS de la etapa 2. Requisito: [Python 3.12](https://utn.almorgan.dev/#python-dms).
 
-Requisito: [Python 3.12](https://utn.almorgan.dev/#python-dms).
+### Bash / Zsh
 
-Si .venv usa otra versión, ejecutá `deactivate` si está activo. Desde la raíz renombralo con `mv .venv .venv-respaldo` (Bash/Zsh) o `Rename-Item .venv .venv-respaldo` (PowerShell). Elegí otro nombre si el respaldo ya existe. Si .venv ya usa Python 3.12, podés reutilizarlo.
-
-Bash / Zsh
+#### Preparar el entorno (solo la primera vez)
 
 ```sh
-(
-  set -e
-  [ -d infra ] && [ -d dbt ] || { echo "Volvé a la raíz del clon (infra/ y dbt/)." >&2; exit 1; }
-  if [ ! -e .venv ]; then python3.12 -m venv .venv; fi
-  source .venv/bin/activate
-  python -c "import sys; from pathlib import Path; print(sys.executable); sys.exit(0 if sys.version_info[:2] == (3, 12) and Path(sys.prefix).resolve() == Path('.venv').resolve() else 'Revisá la versión y la ruta de .venv.')"
-  python --version
-  python -m pip install dbt-core dbt-athena "botocore[crt]"
-  command -v dbt
-  .venv/bin/dbt --version
-)
+python3.12 -m venv .venv &&
+source .venv/bin/activate &&
+python -m pip install dbt-core dbt-athena "botocore[crt]"
 ```
 
-PowerShell
-
-```powershell
-& {
-  $ErrorActionPreference = "Stop"
-  if (!(Test-Path infra -PathType Container) -or !(Test-Path dbt -PathType Container)) { throw "Volvé a la raíz del clon (infra/ y dbt/)." }
-  if (!(Test-Path .venv)) {
-    py -3.12 -m venv .venv
-    if ($LASTEXITCODE -ne 0) { throw "Falló la creación de .venv." }
-  }
-  .\.venv\Scripts\python.exe -c "import sys; from pathlib import Path; print(sys.executable); sys.exit(0 if sys.version_info[:2] == (3, 12) and Path(sys.prefix).resolve() == Path('.venv').resolve() else 'Revisá la versión y la ruta de .venv.')"
-  if ($LASTEXITCODE -ne 0) { throw "Revisá el entorno .venv antes de continuar." }
-  .\.venv\Scripts\python.exe --version
-  if ($LASTEXITCODE -ne 0) { throw "Revisá el entorno .venv antes de continuar." }
-  .\.venv\Scripts\python.exe -m pip install dbt-core dbt-athena "botocore[crt]"
-  if ($LASTEXITCODE -ne 0) { throw "Revisá el entorno .venv antes de continuar." }
-  .\.venv\Scripts\dbt.exe --version
-  if ($LASTEXITCODE -ne 0) { throw "Revisá el entorno .venv antes de continuar." }
-}
-```
-
-Usá el perfil constructor con el que hiciste login y aplicaste Terraform. Si abriste otra terminal, definí `export AWS_PROFILE=workshop` o `$env:AWS_PROFILE = "workshop"` (sustituí workshop si usaste otro perfil). Si venció la sesión, repetí `aws login --profile workshop` con ese mismo nombre. Para perfiles de IAM Identity Center usá `aws sso login --profile workshop`.
-
-El asistente lee `terraform -chdir=infra output -json` y comprueba region, database, workgroup y bucket_consultas antes de pasarlos a dbt. Si faltan, revisá el estado y el apply de la etapa 2. Después ejecuta `dbt debug`, construye Bronze y recién entonces Silver. Cada paso requiere que el anterior termine bien.
-
-Bash / Zsh
+#### Cargar la configuración en la misma terminal
 
 ```sh
-(
-  set -e
-  [ -d infra ] && [ -d dbt ] || { echo "Volvé a la raíz del clon (infra/ y dbt/)." >&2; exit 1; }
-  .venv/bin/python scripts/dbt_lab.py bronze-silver
-)
+export AWS_REGION="$(terraform -chdir=infra output -raw region)"
+export GLUE_DATABASE="$(terraform -chdir=infra output -raw database)"
+export ATHENA_WORKGROUP="$(terraform -chdir=infra output -raw workgroup)"
+export BUCKET_CONSULTAS="$(terraform -chdir=infra output -raw bucket_consultas)"
 ```
 
-PowerShell
+Con `terraform -chdir=infra output` comprobá que los cuatro outputs tengan valor. Si Terraform muestra un error o «No outputs found», revisá que estés en el clon donde aplicaste la etapa 2.
+
+#### Validar la conexión y construir Bronze y Silver
+
+```sh
+cd dbt &&
+dbt debug --profiles-dir . &&
+dbt run --select tag:bronze --profiles-dir . &&
+dbt run --select tag:silver --profiles-dir .
+```
+
+Volver a la raíz: `cd ..`.
+
+<details><summary>Windows · PowerShell</summary>
+
+#### Preparar el entorno (solo la primera vez)
 
 ```powershell
-& {
-  $ErrorActionPreference = "Stop"
-  if (!(Test-Path infra -PathType Container) -or !(Test-Path dbt -PathType Container)) { throw "Volvé a la raíz del clon (infra/ y dbt/)." }
-  .\.venv\Scripts\python.exe scripts/dbt_lab.py bronze-silver
-  if ($LASTEXITCODE -ne 0) { throw "Se detuvo la etapa. Revisá el error anterior." }
-}
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install dbt-core dbt-athena "botocore[crt]"
 ```
 
-Con Python 3.12.16, dbt-core 1.12.7, dbt-athena 1.11.2 y botocore[crt], dbt debug devolvió «All checks passed!». Con Python 3.15 se reprodujo un fallo de mashumaro al iniciar dbt. La ejecución completa de Bronze, Silver, Gold y sus tests con esa combinación sigue pendiente.
+#### Cargar la configuración en la misma terminal
+
+```powershell
+$env:AWS_REGION = (terraform -chdir=infra output -raw region)
+$env:GLUE_DATABASE = (terraform -chdir=infra output -raw database)
+$env:ATHENA_WORKGROUP = (terraform -chdir=infra output -raw workgroup)
+$env:BUCKET_CONSULTAS = (terraform -chdir=infra output -raw bucket_consultas)
+```
+
+Con `terraform -chdir=infra output` comprobá que los cuatro outputs tengan valor. Si Terraform muestra un error o «No outputs found», revisá que estés en el clon donde aplicaste la etapa 2.
+
+#### Validar la conexión y construir Bronze y Silver
+
+```powershell
+cd dbt
+..\.venv\Scripts\dbt.exe debug --profiles-dir .
+if ($LASTEXITCODE) { throw "Falló dbt debug." }
+..\.venv\Scripts\dbt.exe run --select tag:bronze --profiles-dir .
+if ($LASTEXITCODE) { throw "Falló Bronze." }
+..\.venv\Scripts\dbt.exe run --select tag:silver --profiles-dir .
+```
+
+Volver a la raíz: `cd ..`.
+
+</details>
+
+<details><summary>Entorno y sesión AWS</summary>
+
+Si retomás en otra terminal, en Bash/Zsh activá .venv con `source .venv/bin/activate`. Si venció la sesión, repetí `aws login` con el mismo perfil.
+
+Si el entorno tenía otro Python, desactivalo con `deactivate` y renombralo antes de crear .venv: `mv .venv .venv-respaldo` o `Rename-Item .venv .venv-respaldo` en Windows. Para comprobar las versiones usá `python --version` y `dbt --version` dentro del entorno (en Windows, los ejecutables de `.venv\Scripts`).
+
+</details>
 
 Bronze guarda el historial de cada entidad como una tabla Iceberg. Conserva operación y archivo de origen, y asigna tipos numéricos a las claves, cantidades y precios. Compará las versiones de la línea 2 con esta consulta:
 
