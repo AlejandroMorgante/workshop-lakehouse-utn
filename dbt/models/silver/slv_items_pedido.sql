@@ -1,12 +1,4 @@
-{{ config(
-    materialized='incremental',
-    incremental_strategy='merge',
-    unique_key='item_id',
-    on_schema_change='append_new_columns',
-    delete_condition="src.op = 'D'",
-    insert_condition="src.op <> 'D'",
-    update_condition="target.archivo_origen is distinct from src.archivo_origen"
-) }}
+{{ config(unique_key='item_id') }}
 
 with versiones as (
     select *,

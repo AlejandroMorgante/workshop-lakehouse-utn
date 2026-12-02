@@ -84,7 +84,7 @@ SELECT op, item_id, cantidad, archivo_origen
 FROM brz_items_pedido WHERE item_id = 2 ORDER BY archivo_origen;
 ```
 
-En Silver queda una fila por clave vigente. Se elige la versión más reciente y luego se descartan las bajas. Comprobalo con `SELECT * FROM slv_items_pedido WHERE item_id = 2`: en Bronze había un alta y una baja, y en Silver la línea ya no figura. La línea 1 queda con cantidad 2.
+Los cuatro modelos Silver usan MERGE de Iceberg. Cada uno cruza por su clave: cliente_id, pedido_id, producto_id o item_id. En Silver queda una fila por clave vigente. Se elige la versión más reciente y luego se descartan las bajas. Comprobalo con `SELECT * FROM slv_items_pedido WHERE item_id = 2`: en Bronze había un alta y una baja, y en Silver la línea ya no figura. La línea 1 queda con cantidad 2.
 
 En estos archivos cada clave aparece como máximo una vez por archivo; los nombres y prefijos ordenan los lotes cronológicamente. Si el origen entrega varios cambios de una clave en el mismo archivo, hace falta conservar además la secuencia de cambios de DMS para poder ordenarlos.
 
