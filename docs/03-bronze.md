@@ -2,7 +2,7 @@
 
 Abrí una terminal en la raíz de workshop-lakehouse-utn, donde están infra/ y dbt/. Si estás dentro de una de esas carpetas, volvé con `cd ..`. Si ya tenías el clon, actualizalo con `git pull --ff-only` para descargar el asistente scripts/dbt_lab.py. Todos los bloques empiezan y terminan en la raíz.
 
-macOS con Homebrew: `brew install python@3.12`. Ubuntu 24.04: `sudo apt install python3.12 python3.12-venv`. En otras distribuciones instalá Python 3.12 con soporte de venv. Verificá con `python3.12 --version`. En Windows usá `winget install -e --id Python.Python.3.12`, reabrí PowerShell y verificá con `py -3.12 --version`.
+Requisito: [Python 3.12](https://utn.almorgan.dev/#python-dms).
 
 Si .venv usa otra versión, ejecutá `deactivate` si está activo. Desde la raíz renombralo con `mv .venv .venv-respaldo` (Bash/Zsh) o `Rename-Item .venv .venv-respaldo` (PowerShell). Elegí otro nombre si el respaldo ya existe. Si .venv ya usa Python 3.12, podés reutilizarlo.
 
