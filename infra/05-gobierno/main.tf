@@ -93,7 +93,8 @@ resource "aws_lakeformation_resource" "modelos" {
 resource "terraform_data" "permisos_iniciales" {
   triggers_replace = [var.database, aws_lakeformation_resource.modelos.id, filesha256("${path.module}/permisos_iniciales.py")]
   provisioner "local-exec" {
-    command = "${fileexists("../.venv/Scripts/python.exe") ? "../.venv/Scripts/python.exe" : "../.venv/bin/python"} \"${path.module}/permisos_iniciales.py\""
+    interpreter = [fileexists("../.venv/Scripts/python.exe") ? "../.venv/Scripts/python.exe" : "../.venv/bin/python"]
+    command     = "${path.module}/permisos_iniciales.py"
     environment = {
       LAB_DATABASE = var.database
       LAB_BUCKET   = var.bucket
