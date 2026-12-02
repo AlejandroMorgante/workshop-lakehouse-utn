@@ -8,3 +8,4 @@ target/
 logs/
 .user.yml
 .venv/
+.venv-respaldo*/

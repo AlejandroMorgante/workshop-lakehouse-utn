@@ -11,7 +11,7 @@ git clone https://github.com/AlejandroMorgante/workshop-lakehouse-utn.git
 cd workshop-lakehouse-utn
 ```
 
-Usá AWS CLI 2.32.0 o superior, Terraform 1.7 o superior (serie 1.x) y Python con venv.
+Usá AWS CLI 2.32.0 o superior, Terraform 1.7 o superior (serie 1.x) y [Python 3.12 con venv](docs/03-bronze.md).
 
 1. **En Google Chrome**, abrí el menú ⋮ y elegí **Nueva ventana de incógnito**. El atajo es `Ctrl + Mayús + N` en Windows/Linux o `⌘ + Mayús + N` en macOS.
 2. **En la terminal**, seleccioná el perfil local del taller y la región Norte de Virginia. Ejecutá:
@@ -85,28 +85,7 @@ ORDER BY anio, mes, dia;
 
 ## 3. Construir Bronze y Silver
 
-**Terminal.** Desde la raíz, prepará el entorno dbt una vez:
-
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install dbt-core dbt-athena
-```
-
-Cargá las variables de conexión desde los outputs. Si retomás en otra terminal, reactivá `.venv` y volvé a exportar estas variables con el mismo perfil AWS.
-
-```sh
-cd infra
-export AWS_REGION="$(terraform output -raw region)"
-export GLUE_DATABASE="$(terraform output -raw database)"
-export ATHENA_WORKGROUP="$(terraform output -raw workgroup)"
-export BUCKET_CONSULTAS="$(terraform output -raw bucket_consultas)"
-cd ../dbt
-dbt debug --profiles-dir .
-dbt run --select path:models/bronze --profiles-dir .
-dbt run --select path:models/silver --profiles-dir .
-cd ..
-```
+Seguí la [preparación de Python 3.12 y la construcción de Bronze y Silver](docs/03-bronze.md). Incluye los bloques para Bash, Zsh y PowerShell, el respaldo de .venv y la comprobación de los cuatro outputs de Terraform.
 
 **Athena.** Verificá el efecto de la baja de la línea 2:
 
@@ -123,13 +102,7 @@ SELECT * FROM slv_items_pedido WHERE item_id = 2;
 
 ## 4. Construir Gold y conciliar ventas
 
-**Terminal.** Desde la raíz y con el entorno de la etapa 3 activo:
-
-```sh
-cd dbt
-dbt build --select path:models/gold --profiles-dir .
-cd ..
-```
+Ejecutá [el bloque de Gold desde la raíz](docs/04-gold.md) con el mismo perfil AWS y el entorno de la etapa 3.
 
 **Athena.** Ejecutá primero [ventas_silver.sql](consultas/ventas_silver.sql) y luego [ventas_gold.sql](consultas/ventas_gold.sql) en la misma base. Ambas deben devolver:
 
@@ -145,7 +118,7 @@ Seguí la [prueba antes y después del grant](docs/05-gobierno.md). En la etapa 
 
 ## Limpieza
 
-Seguí la [secuencia de limpieza](docs/limpieza.md) con el mismo estado del taller. Ejecutá `python scripts/limpiar.py` desde la raíz del clon.
+Seguí la [secuencia de limpieza](docs/limpieza.md) con el mismo estado del taller. La guía incluye el atajo para Bash/Zsh y PowerShell desde la raíz.
 
 ## Antes de dejar la PC del laboratorio
 

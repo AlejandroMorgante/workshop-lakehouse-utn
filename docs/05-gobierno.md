@@ -21,10 +21,10 @@ aws configure set role_arn "$(terraform output -raw rol_analista_arn)" --profile
 aws configure set source_profile workshop --profile workshop-analista
 ```
 
-En Bash/Zsh usá el Python del entorno de dbt. En Windows podés sustituir python por py -3. El script verifica la identidad, ejecuta SELECT 1 y luego la consulta de Gold. El primer SELECT debe funcionar; la consulta de Gold debe fallar por autorización.
+En Bash/Zsh usá python3.12. En PowerShell reemplazá python3.12 por py -3.12. El script verifica la identidad, ejecuta SELECT 1 y luego la consulta de Gold. El primer SELECT debe funcionar; la consulta de Gold debe fallar por autorización.
 
 ```sh
-python ../scripts/probar_acceso.py antes
+python3.12 ../scripts/probar_acceso.py antes
 ```
 
 ## Después del grant
@@ -34,8 +34,8 @@ terraform plan "-var=etapa=5" "-var=autorizar_gold=true" "-out=gold.tfplan"
 terraform show "gold.tfplan"
 terraform apply "gold.tfplan"
 cd ..
-python scripts/probar_acceso.py despues
-python scripts/probar_acceso.py silver
+python3.12 scripts/probar_acceso.py despues
+python3.12 scripts/probar_acceso.py silver
 ```
 
 El segundo plan agrega cuatro grants SELECT. Con el mismo rol y la misma consulta, Gold debe devolver los tres subtotales de la etapa 4. Silver sigue restringida. Athena puede ocultar una tabla sin permisos como inexistente: verificá con el constructor que la tabla existe antes de interpretar ese error. Si falla SELECT 1, revisá el perfil, el workgroup y la ubicación de resultados antes de evaluar Lake Formation.

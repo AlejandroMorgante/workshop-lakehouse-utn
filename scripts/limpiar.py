@@ -2,7 +2,6 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 
@@ -44,9 +43,9 @@ def main():
                 raise SystemExit(f"Se encontró una tabla ajena al taller: {db}.{name}.")
         if any(t["Name"] in MODELOS for t in tables):
             local = ROOT / ".venv" / ("Scripts/dbt.exe" if os.name == "nt" else "bin/dbt")
-            dbt = str(local) if local.is_file() else shutil.which("dbt")
+            dbt = local if local.is_file() else None
             if not dbt:
-                raise SystemExit("Activá el entorno dbt del taller y volvé a ejecutar.")
+                raise SystemExit("Prepará .venv con Python 3.12 siguiendo la etapa 3.")
     governed = any(address.startswith("module.gobierno[") for address in state)
     print("Se retirará la gobernanza si está activa, se eliminarán los modelos y se destruirá la infraestructura.")
     if input("¿Eliminar estos recursos del taller? [si/no] ").strip().lower() not in {"si", "sí"}:
@@ -65,10 +64,8 @@ def main():
                     raise SystemExit("El plan incluye cambios fuera de la retirada de gobernanza.")
             subprocess.run([*TF, "apply", plan], cwd=ROOT, check=True)
     if dbt:
-        env = dict(os.environ, AWS_REGION=region, GLUE_DATABASE=db,
-                   ATHENA_WORKGROUP=values["workgroup"], BUCKET_CONSULTAS=results)
-        subprocess.run([dbt, "run-operation", "limpiar_modelos", "--profiles-dir", "."],
-                       cwd=ROOT / "dbt", env=env, check=True)
+        python = dbt.with_name("python.exe" if os.name == "nt" else "python")
+        subprocess.run([python, "scripts/dbt_lab.py", "limpiar"], cwd=ROOT, check=True)
     subprocess.run([*TF, "destroy", f"-var=etapa={2 if db else 1}", "-auto-approve"],
                    cwd=ROOT, check=True)
     if output([*TF, "state", "list"]):
