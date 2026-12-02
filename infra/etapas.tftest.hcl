@@ -35,7 +35,7 @@ run "cuenta_compartida" {
     equipo = "azul"
   }
   assert {
-    condition     = output.workgroup == "utn-workshop-lakehouse-azul" && output.database == "ventas_azul"
+    condition     = output.workgroup == "utn-workshop-lakehouse-azul" && output.database == "ventas_azul" && module.athena[0].lf_tag_key == "sensitivity_ventas_azul"
     error_message = "La base y el workgroup deben distinguir al equipo en una cuenta compartida."
   }
 }

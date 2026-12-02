@@ -107,3 +107,20 @@ output "database" {
 output "bucket_consultas" {
   value = aws_s3_bucket.consultas.id
 }
+
+resource "aws_lakeformation_lf_tag" "sensibilidad" {
+  key    = "sensitivity_${aws_glue_catalog_database.ventas.name}"
+  values = ["unclassified", "public"]
+}
+
+resource "aws_lakeformation_resource_lf_tags" "base" {
+  database { name = aws_glue_catalog_database.ventas.name }
+  lf_tag {
+    key   = aws_lakeformation_lf_tag.sensibilidad.key
+    value = "unclassified"
+  }
+}
+
+output "lf_tag_key" {
+  value = aws_lakeformation_lf_tag.sensibilidad.key
+}

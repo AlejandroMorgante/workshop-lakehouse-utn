@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: brz_items_pedido
+    description: Historial CDC de las líneas de pedido. Cada evento conserva su operación y el archivo de origen.
+  - name: slv_items_pedido
+    description: Última versión vigente de cada línea. Iceberg aplica cambios y bajas con un MERGE por item_id.
+  - name: fct_ventas
+    description: Una fila por línea vigente de un pedido pagado o enviado. El importe usa el precio pactado en esa línea.
+    columns:
+      - name: item_id
+        description: Identifica una línea vendida.
+      - name: importe
+        description: Cantidad multiplicada por el precio unitario de la línea.
+  - name: dim_fecha
+    description: Fecha de creación del pedido, con su año y mes.
+  - name: dim_producto
+    description: Nombre y categoría vigentes de cada producto del taller.
+  - name: dim_cliente
+    description: Nombre y ciudad de cada cliente ficticio del taller.

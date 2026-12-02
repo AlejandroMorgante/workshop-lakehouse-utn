@@ -87,3 +87,23 @@ FROM brz_items_pedido WHERE item_id = 2 ORDER BY archivo_origen;
 En Silver queda una fila por clave vigente. Se elige la versión más reciente y luego se descartan las bajas. Comprobalo con `SELECT * FROM slv_items_pedido WHERE item_id = 2`: en Bronze había un alta y una baja, y en Silver la línea ya no figura. La línea 1 queda con cantidad 2.
 
 En estos archivos cada clave aparece como máximo una vez por archivo; los nombres y prefijos ordenan los lotes cronológicamente. Si el origen entrega varios cambios de una clave en el mismo archivo, hace falta conservar además la secuencia de cambios de DMS para poder ordenarlos.
+
+## Probar el MERGE de Iceberg
+
+Desde dbt/, antes de construir Gold. Para ver los dos lotes por separado, reconstruí solo esta tabla con la carga inicial del taller. La consulta en Athena debe devolver los ítems 1 y 2, ambos con cantidad 1. En PowerShell usá `..\.venv\Scripts\dbt.exe` en lugar de `dbt`.
+
+```sh
+dbt run --select slv_items_pedido --full-refresh --vars 'solo_carga_inicial: true' --profiles-dir .
+```
+
+```sql
+SELECT item_id, cantidad FROM slv_items_pedido WHERE item_id IN (1, 2) ORDER BY item_id;
+```
+
+Volvé a correr el modelo con todo el historial. El MERGE por item_id actualiza el ítem 1 a cantidad 2 y borra el ítem 2. Repetí la consulta y luego el run: el resultado debe mantenerse.
+
+```sh
+dbt run --select slv_items_pedido --profiles-dir .
+```
+
+Volvé a la raíz con `cd ..`.

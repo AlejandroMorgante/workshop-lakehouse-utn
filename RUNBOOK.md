@@ -104,6 +104,8 @@ SELECT * FROM slv_items_pedido WHERE item_id = 2;
 
 Ejecutá [el bloque de Gold desde la raíz](docs/04-gold.md) con el mismo perfil AWS y el entorno de la etapa 3.
 
+Después del build podés [abrir dbt docs y recorrer el linaje](docs/04-gold.md#explorar-el-linaje-en-dbt-docs).
+
 **Athena.** Ejecutá primero [ventas_silver.sql](consultas/ventas_silver.sql) y luego [ventas_gold.sql](consultas/ventas_gold.sql) en la misma base. Ambas deben devolver:
 
 | Período | Categoría | Importe |
@@ -114,7 +116,7 @@ Ejecutá [el bloque de Gold desde la raíz](docs/04-gold.md) con el mismo perfil
 
 ## 5. Probar permisos con Lake Formation
 
-Seguí la [prueba antes y después del grant](docs/05-gobierno.md). En la etapa 5 Terraform registra los modelos en Lake Formation y configura los roles y el workgroup del analista. La CLI asume el mismo rol en ambas pruebas. Primero Gold debe fallar por permisos. Después de aplicar los cuatro grants SELECT, Gold debe devolver los tres subtotales y Silver debe seguir restringida.
+Seguí la [prueba antes y después del grant](docs/05-gobierno.md). En la etapa 5 Terraform registra los modelos en Lake Formation y configura los roles y el workgroup del analista. La CLI asume el mismo rol en ambas pruebas. Primero Gold debe fallar por permisos. Después de conceder SELECT por el LF-Tag public, Gold debe devolver los tres subtotales y Silver debe seguir restringida.
 
 ## Limpieza
 

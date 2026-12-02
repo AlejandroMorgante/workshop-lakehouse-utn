@@ -38,6 +38,6 @@ python3.12 scripts/probar_acceso.py despues
 python3.12 scripts/probar_acceso.py silver
 ```
 
-El segundo plan agrega cuatro grants SELECT. Con el mismo rol y la misma consulta, Gold debe devolver los tres subtotales de la etapa 4. Silver sigue restringida. Athena puede ocultar una tabla sin permisos como inexistente: verificá con el constructor que la tabla existe antes de interpretar ese error. Si falla SELECT 1, revisá el perfil, el workgroup y la ubicación de resultados antes de evaluar Lake Formation.
+El segundo plan agrega un permiso SELECT para las tablas con el LF-Tag public del equipo. Con el mismo rol y la misma consulta, Gold debe devolver los tres subtotales de la etapa 4. Silver sigue restringida. Athena puede ocultar una tabla sin permisos como inexistente: verificá con el constructor que la tabla existe antes de interpretar ese error. Si falla SELECT 1, revisá el perfil, el workgroup y la ubicación de resultados antes de evaluar Lake Formation.
 
 Para volver a ejecutar DDL de Iceberg o limpiar, regresá primero a etapa 2 siguiendo la [guía de limpieza](limpieza.md). Eso retira la gobernanza mientras las tablas aún existen.

@@ -34,7 +34,7 @@ def dbt_environment():
 def main():
     stages = {
         "bronze-silver": [("run", "--select", "tag:bronze"), ("run", "--select", "tag:silver")],
-        "gold": [("build", "--select", "path:models/gold")],
+        "gold": [("build", "--select", "tag:gold")],
         "limpiar": [("run-operation", "limpiar_modelos")],
     }
     parser = argparse.ArgumentParser(description=__doc__)

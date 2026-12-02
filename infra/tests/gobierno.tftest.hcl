@@ -8,9 +8,10 @@ mock_provider "aws" {
 }
 
 variables {
-  bucket    = "utn-bucket-prueba"
-  database  = "ventas"
-  workgroup = "utn-workshop-lakehouse"
+  bucket     = "utn-bucket-prueba"
+  database   = "ventas"
+  lf_tag_key = "sensitivity_ventas"
+  workgroup  = "utn-workshop-lakehouse"
 }
 
 run "antes" {
@@ -28,7 +29,7 @@ run "despues" {
   module { source = "./05-gobierno" }
   variables { autorizar_gold = true }
   assert {
-    condition     = toset(keys(aws_lakeformation_permissions.gold)) == toset(["fct_ventas", "dim_cliente", "dim_producto", "dim_fecha"]) && alltrue([for grant in aws_lakeformation_permissions.gold : grant.permissions == toset(["SELECT"])])
-    error_message = "Solo las cuatro Gold deben tener SELECT."
+    condition     = aws_lakeformation_permissions.gold[0].permissions == toset(["SELECT"]) && one(aws_lakeformation_permissions.gold[0].lf_tag_policy[0].expression).values == toset(["public"]) && one(aws_lakeformation_permissions.gold[0].lf_tag_policy[0].expression).key == var.lf_tag_key
+    error_message = "SELECT requiere el LF-Tag public del equipo."
   }
 }

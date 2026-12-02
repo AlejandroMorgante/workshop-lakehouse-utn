@@ -40,7 +40,7 @@ module "athena" {
 variable "autorizar_gold" {
   type        = bool
   default     = false
-  description = "En la etapa 5, concede SELECT al analista sobre las cuatro tablas Gold."
+  description = "En la etapa 5, concede SELECT al analista sobre las tablas clasificadas public del equipo."
 }
 
 module "gobierno" {
@@ -49,5 +49,6 @@ module "gobierno" {
   bucket         = module.athena[0].bucket_consultas
   database       = module.athena[0].database
   workgroup      = module.athena[0].workgroup
+  lf_tag_key     = module.athena[0].lf_tag_key
   autorizar_gold = var.autorizar_gold
 }

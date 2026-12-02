@@ -1,4 +1,5 @@
 variable "autorizar_gold" { type = bool }
+variable "lf_tag_key" { type = string }
 variable "bucket" { type = string }
 variable "database" { type = string }
 variable "workgroup" { type = string }
@@ -10,7 +11,6 @@ data "aws_iam_session_context" "constructor" {
 }
 
 locals {
-  gold       = toset(["fct_ventas", "dim_cliente", "dim_producto", "dim_fecha"])
   bucket     = "arn:aws:s3:::${var.bucket}"
   modelos    = "${local.bucket}/modelos"
   resultados = "resultados-analista"
@@ -110,12 +110,15 @@ resource "aws_lakeformation_permissions" "base" {
 }
 
 resource "aws_lakeformation_permissions" "gold" {
-  for_each    = var.autorizar_gold ? local.gold : toset([])
+  count       = var.autorizar_gold ? 1 : 0
   principal   = aws_iam_role.analista.arn
   permissions = ["SELECT"]
-  table {
-    database_name = var.database
-    name          = each.key
+  lf_tag_policy {
+    resource_type = "TABLE"
+    expression {
+      key    = var.lf_tag_key
+      values = ["public"]
+    }
   }
   depends_on = [terraform_data.permisos_iniciales]
 }

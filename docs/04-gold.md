@@ -2,23 +2,16 @@
 
 Queremos medir ventas por mes y categoría. En este ejercicio una venta es una línea vigente de un pedido pagado o enviado. Usamos el mes de creación del pedido y el precio unitario pactado en la línea. Importe = cantidad × precio unitario.
 
-Desde la raíz de `workshop-lakehouse-utn`.
-
-Usá el perfil constructor con el que hiciste login y aplicaste Terraform. Si abriste otra terminal, definí `export AWS_PROFILE=workshop` o `$env:AWS_PROFILE = "workshop"` (sustituí workshop si usaste otro perfil). Si venció la sesión, repetí `aws login --profile workshop` con ese mismo nombre. Para perfiles de IAM Identity Center usá `aws sso login --profile workshop`.
-
-El asistente reutiliza .venv, vuelve a validar los outputs y ejecuta `dbt debug` antes de `dbt build --select path:models/gold`, que incluye los tests seleccionados.
-
-Bash / Zsh
+Desde la raíz, con el entorno y las variables de la etapa 3. El build crea el hecho y las tres dimensiones, y prueba el grano de ventas y los importes por categoría.
 
 ```sh
-.venv/bin/python scripts/dbt_lab.py gold
+cd dbt
+dbt build --select tag:gold --profiles-dir .
 ```
 
-PowerShell
+En PowerShell usá `..\.venv\Scripts\dbt.exe` en lugar de `dbt` dentro de esa carpeta.
 
-```powershell
-.\.venv\Scripts\python.exe scripts/dbt_lab.py gold
-```
+Las cuatro tablas Gold de este ejercicio usan datos ficticios y declaran public en su configuración dbt. Un modelo nuevo hereda unclassified, incluso dentro de Gold. En la etapa 5 el rol analista obtiene SELECT por esa etiqueta.
 
 La tabla de hechos `fct_ventas` registra una fila por `item_id`, con cantidad, importe y claves hacia tres dimensiones. `dim_cliente` permite agrupar por ciudad, `dim_producto` por categoría y `dim_fecha` por año y mes. Las dimensiones de cliente y producto reflejan su estado vigente.
 
@@ -31,3 +24,22 @@ En el editor SQL de Athena usá el mismo workgroup y la misma base para ejecutar
 | 2026-11 | Accesorios | 50.00 |
 
 Ambas consultas deben sumar 214.00. ¿Qué cambiaría si multiplicaras por el precio actual del catálogo? ¿Cuál de las dos consultas necesita conocer la regla de pedidos elegibles?
+
+## Explorar el linaje en dbt docs
+
+Desde dbt/, después de comprobar los importes:
+
+```sh
+dbt docs generate --profiles-dir . &&
+dbt docs serve --host 127.0.0.1 --port 8080 --profiles-dir .
+```
+
+PowerShell:
+
+```powershell
+..\.venv\Scripts\dbt.exe docs generate --profiles-dir .
+if ($LASTEXITCODE) { throw "Falló dbt docs generate." }
+..\.venv\Scripts\dbt.exe docs serve --host 127.0.0.1 --port 8080 --profiles-dir .
+```
+
+Abrí fct_ventas y su gráfico de linaje. Seguí slv_items_pedido hacia atrás hasta brz_items_pedido y la fuente items_pedido. En fct_ventas podés ver cómo se calcula importe. Cerrá el servidor con Ctrl+C y volvé a la raíz con `cd ..`.

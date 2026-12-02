@@ -8,7 +8,13 @@ models:
     +materialized: table
     +table_type: iceberg
     +format: parquet
+    +lf_tags_config:
+      enabled: true
+      inherited_tags: ["{{ 'sensitivity_' ~ env_var('GLUE_DATABASE') }}"]
+      tags: "{{ {'sensitivity_' ~ env_var('GLUE_DATABASE'): 'unclassified'} }}"
     bronze:
       +tags: [bronze]
     silver:
       +tags: [silver]
+    gold:
+      +tags: [gold]
