@@ -2,7 +2,7 @@
 
 ## Crear el rol analista
 
-Desde la raíz del clon, con el perfil constructor de las etapas anteriores. Terraform registra modelos/ en Lake Formation y crea el rol y su workgroup de Athena.
+Desde la raíz del clon, con el perfil constructor de las etapas anteriores. El primer apply permite ejecutar consultas en Athena y describir la base en Lake Formation. [Política IAM del workgroup](https://github.com/AlejandroMorgante/workshop-lakehouse-utn/blob/f2a1b82913f1e649cdd19b302750aa54f481e59e/infra/05-gobierno/main.tf#L47-L61) · [Permiso DESCRIBE](https://github.com/AlejandroMorgante/workshop-lakehouse-utn/blob/f2a1b82913f1e649cdd19b302750aa54f481e59e/infra/05-gobierno/main.tf#L105-L110).
 
 ```sh
 cd infra
@@ -11,7 +11,7 @@ terraform apply "-var=etapa=5"
 
 ## Asumir el rol
 
-Configurá el perfil workshop-analista. Si tu perfil constructor tiene otro nombre, reemplazá workshop en source_profile. Al usar --profile workshop-analista, la CLI llama a STS AssumeRole.
+Configurá el perfil workshop-analista. Si tu perfil constructor tiene otro nombre, reemplazá workshop en source_profile. Al usar --profile workshop-analista, la CLI llama a STS AssumeRole. [Quién puede asumir el rol](https://github.com/AlejandroMorgante/workshop-lakehouse-utn/blob/f2a1b82913f1e649cdd19b302750aa54f481e59e/infra/05-gobierno/main.tf#L20-L28).
 
 ```sh
 aws configure set role_arn "$(terraform output -raw rol_analista_arn)" --profile workshop-analista
@@ -46,7 +46,7 @@ aws athena get-query-execution --profile workshop-analista --query-execution-id 
 
 ## Conceder SELECT por LF-Tag
 
-Con el perfil constructor, aplicá el permiso de lectura sobre las tablas del equipo clasificadas como public.
+Con autorizar_gold=true, Terraform concede SELECT al rol analista sobre las tablas con el LF-Tag public del equipo. [Permiso SELECT y filtro por LF-Tag](https://github.com/AlejandroMorgante/workshop-lakehouse-utn/blob/f2a1b82913f1e649cdd19b302750aa54f481e59e/infra/05-gobierno/main.tf#L112-L124) · [Dónde dbt marca fct_ventas como public](https://github.com/AlejandroMorgante/workshop-lakehouse-utn/blob/f2a1b82913f1e649cdd19b302750aa54f481e59e/dbt/models/gold/fct_ventas.sql#L1).
 
 ```sh
 terraform apply "-var=etapa=5" "-var=autorizar_gold=true"
