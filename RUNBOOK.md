@@ -36,15 +36,17 @@ Si `aws login` te devuelve un error de permisos, revisá en IAM si tu usuario o 
 **Terminal.** Desde la raíz del clon, inicializá `infra/` una sola vez. Landing y Athena son módulos locales que comparten el proveedor AWS y el estado `infra/terraform.tfstate`. La etapa 1 habilita Landing; la etapa 2 conserva Landing y agrega Athena y Glue. Podés repetir `plan` sin volver a inicializar mientras no cambien el backend, los módulos ni los requisitos de proveedores.
 
 ```sh
-terraform -chdir=infra init
-terraform -chdir=infra plan -var=etapa=1 -out=etapa-1.tfplan
+cd infra
+terraform init
+terraform plan -var=etapa=1 -out=etapa-1.tfplan
 ```
 
-En una cuenta recién preparada, buscá un bucket de landing y diez objetos CSV bajo `tienda/`. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra show etapa-1.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+En una cuenta recién preparada, buscá un bucket de landing y diez objetos CSV bajo `tienda/`. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform show etapa-1.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
 
 ```sh
-terraform -chdir=infra apply etapa-1.tfplan
-aws s3 ls "s3://$(terraform -chdir=infra output -raw bucket)/tienda/" --recursive
+terraform apply etapa-1.tfplan
+aws s3 ls "s3://$(terraform output -raw bucket)/tienda/" --recursive
+cd ..
 ```
 
 **Comprobación.** Deben aparecer cuatro prefijos bajo `tienda/`, uno por entidad, y diez CSV en total. Cada entidad incluye un `0/0/0/LOAD00000001.csv`.
@@ -54,14 +56,16 @@ aws s3 ls "s3://$(terraform -chdir=infra output -raw bucket)/tienda/" --recursiv
 **Terminal.**
 
 ```sh
-terraform -chdir=infra plan -var=etapa=2 -out=etapa-2.tfplan
+cd infra
+terraform plan -var=etapa=2 -out=etapa-2.tfplan
 ```
 
-Buscá el workgroup SQL, el bucket de consultas, la base de Glue, las cuatro tablas externas y sus particiones. Si ya aplicaste la etapa 1, el plan debe conservar el bucket de landing y sus objetos. Una vez aplicada la etapa 2, usá `-var=etapa=2` en los planes siguientes: volver a 1 propone retirar el módulo Athena. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra show etapa-2.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+Buscá el workgroup SQL, el bucket de consultas, la base de Glue, las cuatro tablas externas y sus particiones. Si ya aplicaste la etapa 1, el plan debe conservar el bucket de landing y sus objetos. Una vez aplicada la etapa 2, usá `-var=etapa=2` en los planes siguientes: volver a 1 propone retirar el módulo Athena. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform show etapa-2.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
 
 ```sh
-terraform -chdir=infra apply etapa-2.tfplan
-terraform -chdir=infra output
+terraform apply etapa-2.tfplan
+terraform output
+cd ..
 ```
 
 **Athena.** Elegí Norte de Virginia (`us-east-1`), el workgroup del output `workgroup`, el catálogo `AwsDataCatalog` y la base del output `database`. Ejecutá:
@@ -92,11 +96,12 @@ python -m pip install dbt-core dbt-athena
 Cargá las variables de conexión desde los outputs. Si retomás en otra terminal, reactivá `.venv` y volvé a exportar estas variables con el mismo perfil AWS.
 
 ```sh
-export AWS_REGION="$(terraform -chdir=infra output -raw region)"
-export GLUE_DATABASE="$(terraform -chdir=infra output -raw database)"
-export ATHENA_WORKGROUP="$(terraform -chdir=infra output -raw workgroup)"
-export BUCKET_CONSULTAS="$(terraform -chdir=infra output -raw bucket_consultas)"
-cd dbt
+cd infra
+export AWS_REGION="$(terraform output -raw region)"
+export GLUE_DATABASE="$(terraform output -raw database)"
+export ATHENA_WORKGROUP="$(terraform output -raw workgroup)"
+export BUCKET_CONSULTAS="$(terraform output -raw bucket_consultas)"
+cd ../dbt
 dbt debug --profiles-dir .
 dbt run --select path:models/bronze --profiles-dir .
 dbt run --select path:models/silver --profiles-dir .

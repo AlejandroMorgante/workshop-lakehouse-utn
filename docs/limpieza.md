@@ -7,7 +7,9 @@ Desde la raíz del clon, usá el perfil constructor, el mismo estado y la config
 Si aplicaste Gobernanza, ejecutá:
 
 ```sh
-terraform -chdir=infra apply "-var=etapa=2"
+cd infra
+terraform apply "-var=etapa=2"
+cd ..
 ```
 
 Antes de confirmar, verificá que el plan retira solo recursos de la etapa 5: los roles del analista y de registro, sus políticas, los permisos de Lake Formation, el registro de modelos/ y el workgroup del analista. Athena, Glue y S3 siguen disponibles para dbt. Si ya estás en etapa 2, seguí al paso 2.
@@ -27,8 +29,10 @@ En PowerShell, si instalaste dbt sin activar el entorno, usá `..\.venv\Scripts\
 ## 3. Terraform destruye la etapa 2
 
 ```sh
-terraform -chdir=infra destroy "-var=etapa=2"
-terraform -chdir=infra state list
+cd infra
+terraform destroy "-var=etapa=2"
+terraform state list
+cd ..
 ```
 
 Revisá los nombres antes de confirmar. Terraform elimina los recursos restantes, incluidas las tablas externas y particiones de Glue, la base, el workgroup y los dos buckets. El bucket de consultas se vacía por completo. Al terminar, state list debe quedar vacío.

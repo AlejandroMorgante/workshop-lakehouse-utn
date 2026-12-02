@@ -11,11 +11,12 @@ python -m pip install dbt-core dbt-athena
 Luego ejecutá:
 
 ```sh
-export AWS_REGION="$(terraform -chdir=infra output -raw region)"
-export GLUE_DATABASE="$(terraform -chdir=infra output -raw database)"
-export ATHENA_WORKGROUP="$(terraform -chdir=infra output -raw workgroup)"
-export BUCKET_CONSULTAS="$(terraform -chdir=infra output -raw bucket_consultas)"
-cd dbt
+cd infra
+export AWS_REGION="$(terraform output -raw region)"
+export GLUE_DATABASE="$(terraform output -raw database)"
+export ATHENA_WORKGROUP="$(terraform output -raw workgroup)"
+export BUCKET_CONSULTAS="$(terraform output -raw bucket_consultas)"
+cd ../dbt
 dbt debug --profiles-dir .
 dbt run --select path:models/bronze --profiles-dir .
 dbt run --select path:models/silver --profiles-dir .

@@ -7,15 +7,17 @@ Con el perfil de AWS autenticado según el [runbook](../RUNBOOK.md#preparar-el-e
 ```sh
 export AWS_REGION=us-east-1
 export AWS_DEFAULT_REGION=us-east-1
-terraform -chdir=infra init
-terraform -chdir=infra plan -var=etapa=1 -out=etapa-1.tfplan
+cd infra
+terraform init
+terraform plan -var=etapa=1 -out=etapa-1.tfplan
 ```
 
-En una cuenta recién preparada, buscá un bucket de landing y diez objetos CSV bajo `tienda/`. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra show etapa-1.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+En una cuenta recién preparada, buscá un bucket de landing y diez objetos CSV bajo `tienda/`. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform show etapa-1.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
 
 ```sh
-terraform -chdir=infra apply etapa-1.tfplan
-aws s3 ls "s3://$(terraform -chdir=infra output -raw bucket)/tienda/" --recursive
+terraform apply etapa-1.tfplan
+aws s3 ls "s3://$(terraform output -raw bucket)/tienda/" --recursive
+cd ..
 ```
 
 Cada entidad tiene una carga inicial en `0/0/0/LOAD00000001.csv`. Los cambios posteriores usan prefijos por día de commit. Abrí los archivos en [data/tienda](../data/tienda) y seguí estas relaciones:

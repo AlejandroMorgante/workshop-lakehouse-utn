@@ -5,10 +5,11 @@ Después de construir las doce tablas con dbt, usá desde la raíz el mismo perf
 ## Antes del grant
 
 ```sh
-terraform -chdir=infra init
-terraform -chdir=infra plan "-var=etapa=5" "-out=gobierno.tfplan"
-terraform -chdir=infra show "gobierno.tfplan"
-terraform -chdir=infra apply "gobierno.tfplan"
+cd infra
+terraform init
+terraform plan "-var=etapa=5" "-out=gobierno.tfplan"
+terraform show "gobierno.tfplan"
+terraform apply "gobierno.tfplan"
 ```
 
 Terraform registra exclusivamente el prefijo modelos/ en modo Lake Formation, crea el rol de registro y el rol analista, y configura un workgroup exclusivo con resultados en resultados-analista/. El analista puede describir la base. Todavía no tiene SELECT. El módulo retira el permiso heredado de IAMAllowedPrincipals si existe en la base y en las doce tablas Iceberg del equipo. No cambia los ajustes globales de la cuenta. Si ya configuraste gobernanza a mano, reconciliá los recursos existentes con el estado antes del apply.
@@ -16,22 +17,23 @@ Terraform registra exclusivamente el prefijo modelos/ en modo Lake Formation, cr
 La AWS CLI asume el rol automáticamente al usar el perfil workshop-analista. Configuralo una vez (si tu perfil constructor tiene otro nombre, reemplazá workshop):
 
 ```sh
-aws configure set role_arn "$(terraform -chdir=infra output -raw rol_analista_arn)" --profile workshop-analista
+aws configure set role_arn "$(terraform output -raw rol_analista_arn)" --profile workshop-analista
 aws configure set source_profile workshop --profile workshop-analista
 ```
 
 En Bash/Zsh usá el Python del entorno de dbt. En Windows podés sustituir python por py -3. El script verifica la identidad, ejecuta SELECT 1 y luego la consulta de Gold. El primer SELECT debe funcionar; la consulta de Gold debe fallar por autorización.
 
 ```sh
-python scripts/probar_acceso.py antes
+python ../scripts/probar_acceso.py antes
 ```
 
 ## Después del grant
 
 ```sh
-terraform -chdir=infra plan "-var=etapa=5" "-var=autorizar_gold=true" "-out=gold.tfplan"
-terraform -chdir=infra show "gold.tfplan"
-terraform -chdir=infra apply "gold.tfplan"
+terraform plan "-var=etapa=5" "-var=autorizar_gold=true" "-out=gold.tfplan"
+terraform show "gold.tfplan"
+terraform apply "gold.tfplan"
+cd ..
 python scripts/probar_acceso.py despues
 python scripts/probar_acceso.py silver
 ```

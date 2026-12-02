@@ -1,14 +1,16 @@
 # 2. Leer la landing con Athena
 
 ```sh
-terraform -chdir=infra plan -var=etapa=2 -out=etapa-2.tfplan
+cd infra
+terraform plan -var=etapa=2 -out=etapa-2.tfplan
 ```
 
-Buscá el workgroup SQL, el bucket de consultas, la base de Glue, las cuatro tablas externas y sus particiones. Si ya aplicaste la etapa 1, el plan debe conservar el bucket de landing y sus objetos. Una vez aplicada la etapa 2, mantené `-var=etapa=2` hasta avanzar a gobernanza con `etapa=5`: volver a 1 propone retirar el módulo Athena. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform -chdir=infra show etapa-2.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
+Buscá el workgroup SQL, el bucket de consultas, la base de Glue, las cuatro tablas externas y sus particiones. Si ya aplicaste la etapa 1, el plan debe conservar el bucket de landing y sus objetos. Una vez aplicada la etapa 2, mantené `-var=etapa=2` hasta avanzar a gobernanza con `etapa=5`: volver a 1 propone retirar el módulo Athena. Revisá el resumen de altas, modificaciones y bajas. Para volver a ver el detalle, ejecutá `terraform show etapa-2.tfplan`. Cuando estés conforme, aplicá el plan guardado. Este comando ejecuta los cambios sin pedir otra confirmación.
 
 ```sh
-terraform -chdir=infra apply etapa-2.tfplan
-terraform -chdir=infra output
+terraform apply etapa-2.tfplan
+terraform output
+cd ..
 ```
 
 Si varios equipos comparten cuenta y región, cada uno debe guardar un identificador distinto en `infra/terraform.tfvars` antes de generar el plan. Por ejemplo, `equipo = "azul"` da los nombres `ventas_azul` y `utn-workshop-lakehouse-azul`. Conservá ese valor hasta la limpieza.
