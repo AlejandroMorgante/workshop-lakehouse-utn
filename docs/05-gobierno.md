@@ -54,7 +54,25 @@ terraform apply "-var=etapa=5" "-var=autorizar_gold=true"
 
 ## Repetir la consulta
 
-Repetí el bloque de Gold en la misma terminal. La variable toma el nuevo ID y podés volver a usar el comando de estado. Cuando figure SUCCEEDED, leé el resultado: 214,00.
+Bash / Zsh
+
+```sh
+query_id=$(aws athena start-query-execution --profile workshop-analista --work-group "$(terraform output -raw workgroup_analista)" --query-execution-context "Database=$(terraform output -raw database)" --query-string "SELECT sum(importe) FROM fct_ventas" --query QueryExecutionId --output text)
+```
+
+PowerShell
+
+```powershell
+$query_id = aws athena start-query-execution --profile workshop-analista --work-group "$(terraform output -raw workgroup_analista)" --query-execution-context "Database=$(terraform output -raw database)" --query-string "SELECT sum(importe) FROM fct_ventas" --query QueryExecutionId --output text
+```
+
+Consultá el estado del nuevo SELECT. Si sigue en RUNNING o QUEUED, repetí este comando.
+
+```sh
+aws athena get-query-execution --profile workshop-analista --query-execution-id "$query_id" --query QueryExecution.Status --output table
+```
+
+Cuando figure SUCCEEDED, leé el total esperado de 214,00.
 
 ```sh
 aws athena get-query-results --profile workshop-analista --query-execution-id "$query_id" --output table
